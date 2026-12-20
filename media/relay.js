@@ -367,13 +367,22 @@
         <div style="margin-top:2px;color:#475569">Shared <b style="color:${COBALT}">${mShr.toFixed(1)} mm</b> + Individual <b style="color:${AMBER}">${mInd.toFixed(1)} mm</b> → Net <b>${mTot.toFixed(1)} mm</b></div>
       `;
 
-      // Render crisp 2D vector addition diagram in (x, y) local frame
-      const ox = 44, oy = 112;
-      const maxSpan = Math.max(0.18, Math.hypot(shr[0], shr[1]), Math.hypot(tot[0], tot[1]), Math.hypot(ind[0], ind[1]));
-      const sc = 175 / maxSpan;
-      const sx = ox + shr[0] * sc, sy = oy - shr[1] * sc;
-      const tx = ox + tot[0] * sc, ty = oy - tot[1] * sc;
-      const fx = ox + ind[0] * sc, fy = oy - ind[1] * sc;
+      // Auto-fit 2D vector addition diagram cleanly inside [24..296] x [32..126] (zero legend overlap!)
+      const ptsV = [[0, 0], [shr[0], shr[1]], [tot[0], tot[1]], [ind[0], ind[1]]];
+      let vx0 = 0, vx1 = 0, vy0 = 0, vy1 = 0;
+      for (const [px, py] of ptsV) {
+        if (px < vx0) vx0 = px; if (px > vx1) vx1 = px;
+        if (py < vy0) vy0 = py; if (py > vy1) vy1 = py;
+      }
+      const spanX = Math.max(0.08, vx1 - vx0), spanY = Math.max(0.08, vy1 - vy0);
+      const sc = Math.min(236 / spanX, 82 / spanY);
+      const cxV = (vx0 + vx1) * 0.5, cyV = (vy0 + vy1) * 0.5;
+      const mapX = x => 160 + (x - cxV) * sc;
+      const mapY = y => 80 - (y - cyV) * sc;
+      const ox = mapX(0), oy = mapY(0);
+      const sx = mapX(shr[0]), sy = mapY(shr[1]);
+      const tx = mapX(tot[0]), ty = mapY(tot[1]);
+      const fx = mapX(ind[0]), fy = mapY(ind[1]);
 
       const svgArrow = (x0, y0, x1, y1, col, w, dash = '') => {
         const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy);
@@ -556,7 +565,7 @@
       ctx.fillStyle = 'rgba(255,255,255,0.92)';
       ctx.strokeStyle = '#dbe4f0';
       ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.roundRect(14, 14, 295, 50, 9); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(14, 14, 376, 52, 9); ctx.fill(); ctx.stroke();
       ctx.fillStyle = INK;
       ctx.font = '700 13.5px "Segoe UI", Arial';
       ctx.fillText(beatTexts[beat][0], 26, 34);
@@ -643,6 +652,8 @@
     }
 
     setBeat(3);
+    sFloat = 10;
+    stepSlider.value = '10';
     playBtn.textContent = playing ? 'Ⅱ' : '▶';
     drawPatch();
     requestAnimationFrame(tick);
