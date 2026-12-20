@@ -14,6 +14,8 @@
 <script defer src="media/pareto.js?v=gradrelay1"></script>
 <link rel="stylesheet" href="media/studio.css?v=external1">
 <script defer src="media/studio.js?v=gradrelay1"></script>
+<link rel="stylesheet" href="media/relay.css?v=gradrelay2">
+<script defer src="media/relay.js?v=gradrelay2"></script>
 </head>
 <body>
 <main>
@@ -60,6 +62,11 @@
 <figcaption>All four views rotate together. Drag any shape to take control or double-click to reset. Pale dots show the target.</figcaption>
 <details><summary>How the fits are computed</summary><p>We minimize the integrated squared difference between two mixtures of fixed-width isotropic Gaussians. Only the centers move. The displayed error divides the squared difference by the target’s squared norm. These examples compare optimization steps on a synthetic 3D task.</p>
 <p>AdamW uses decoupled weight decay. The position-only adaptation of 3DGS²-TR uses the analytic Gauss–Newton diagonal and coordinate-wise Hellinger clipping. L-BFGS uses a fixed initial scale and no line search. GradRelay solves for fine and coarse contributions with 40 anchors and four neighbors per point. The one-step GradRelay run carries anchor gradients and positions across frames to estimate curvature. It starts each update with 80% of the previous displacement averaged over the anchor neighborhoods, when available. With four steps, GradRelay estimates curvature within each frame. This run and the other three methods at both budgets start from the previous fit.</p></details></section>
+<section id="relay-lab">
+<h2>Empirical evidence: sparse gradients, relay pull-back, and adaptive scaling</h2>
+<p>A detailed surface needs thousands of independently adjustable Gaussians, yet only a small fraction on silhouettes and folds receive strong photometric gradients on any given frame. Below are direct measurements from real 4DGS updates showing which Gaussians lag without relay, how anchors pull them back, and how per-anchor (<i>α</i>, <i>β</i>) prevents fixed-weight over-compensation.</p>
+<div id="relay-lab-root">Loading empirical visualizations…</div>
+</section>
 <section>
 <h2>How a local correction moves a group</h2>
 <p>On a keyframe, each anchor sums the weighted gradients of its neighbors. A strong signal at an edge can then move points deep inside the object. The arrows in Juggling show a <b class="cyan">shared correction</b> and an <b class="orange">individual adjustment</b>. What if both would move a point in the same direction? At each step, GradRelay solves for their strengths together at each anchor.</p>
