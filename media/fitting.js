@@ -49,7 +49,7 @@
        dot(x,y,5.9,'white');dot(x,y,4.35,col);dot(x,y,1.4,'white')
      }
      const error=r.loss[frame].toFixed(2)+'%'
-     cv.setAttribute('aria-label',(i?'MG4D':'Independent')+' · '+model.name+' · Frame '+frame+' · Relative error '+error)
+     cv.setAttribute('aria-label',(i?'GradRelay':'Independent')+' · '+model.name+' · Frame '+frame+' · Relative error '+error)
      ctx.fillStyle='#546175';ctx.font='15px Segoe UI, Arial';ctx.fillText('Density error',19,309)
      ctx.font='600 23px Segoe UI, Arial';ctx.fillStyle=col;ctx.fillText(error,18,338)
      line([[140,338],[519,338]],'#cfd7e4',1)

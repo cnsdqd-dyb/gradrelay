@@ -16,7 +16,7 @@ for(const [key,title,scene,labels,base] of setup){
  const last=court?64:74
  wrap.innerHTML='<div class="tk-head"><h3>'+title+'</h3><small>'+scene+'</small></div>'+
   '<div class="tk-view" tabindex="0" role="group" aria-label="'+scene+' camera. Drag or use the arrow keys. Space pauses playback.">'+
-  '<canvas width="480" height="480"></canvas><img loading="lazy" alt="'+scene+' reconstructed with MG4D" src="media/takes/'+key+'.webp"><span class="tk-note">Loading views…</span><div class="tk-controls"><button class="tk-prev" aria-label="Previous camera for '+scene+'">‹</button><span class="tk-angle"></span><button class="tk-next" aria-label="Next camera for '+scene+'">›</button></div><button class="tk-full" aria-label="Toggle fullscreen">⛶</button></div>'+
+  '<canvas width="480" height="480"></canvas><img loading="lazy" alt="'+scene+' reconstructed with GradRelay" src="media/takes/'+key+'.webp"><span class="tk-note">Loading views…</span><div class="tk-controls"><button class="tk-prev" aria-label="Previous camera for '+scene+'">‹</button><span class="tk-angle"></span><button class="tk-next" aria-label="Next camera for '+scene+'">›</button></div><button class="tk-full" aria-label="Toggle fullscreen">⛶</button></div>'+
   '<div class="tk-mode"></div><div class="tk-row"><button class="tk-play" aria-label="Pause">Ⅱ</button><input type="range" min="0" max="'+last+'" value="0" aria-label="'+scene+' replay time"><output>Frame 1</output></div>'
  root.append(wrap)
  const q=x=>wrap.querySelector(x),cv=q('canvas'),view=q('.tk-view'),play=q('.tk-play'),time=q('input'),note=q('.tk-note'),poster=q('img'),angle=q('.tk-angle')

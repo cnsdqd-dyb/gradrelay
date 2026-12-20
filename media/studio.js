@@ -29,7 +29,7 @@ for(const [key,name] of scenes){
  card.dataset.clip=key
  card.innerHTML='<div class="st-head"><h3>'+name+'</h3><small>'+(vr?'VirtualLife':flower?'UVG-GS':'SJTU')+'</small></div>'+
  '<div class="st-view" tabindex="0" role="group" aria-label="'+name+'. Drag or use arrow keys to change view. Space toggles playback.">'+
- '<canvas width="'+width+'" height="'+height+'"></canvas><img alt="MG4D reconstruction of '+name+'" loading="lazy" src="media/studio/'+key+'.webp">'+
+ '<canvas width="'+width+'" height="'+height+'"></canvas><img alt="GradRelay reconstruction of '+name+'" loading="lazy" src="media/studio/'+key+'.webp">'+
  '<span class="st-status" hidden>Loading views…</span><button class="st-zoom" aria-label="Enlarge '+name+'">'+icon('zoom')+'</button></div>'+
  '<div class="st-line"><div class="st-modes" role="group" aria-label="'+name+' camera mode"><button>Auto</button><button>Fixed</button>'+(hold===null?'':'<button>Held-out view</button>')+'</div>'+
  '<div class="st-cam"><button aria-label="Previous view of '+name+'">'+icon('left')+'</button><span class="st-pos"></span><button aria-label="Next view of '+name+'">'+icon('right')+'</button></div></div>'+

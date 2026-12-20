@@ -412,7 +412,7 @@ function benchDraw(){
     const d=BENCH[k],j=at(k),x=20+378*i,w=368,c=acc[i]
     ctx.fillStyle='#f4f7fa';ctx.fillRect(x,106,w,770)
     ctx.fillStyle=c;ctx.fillRect(x,106,w,3)
-    label(d.name,x+17,154,30,c,'left',600)
+    label(d.name.replace(/MG4D/g,'GradRelay'),x+17,154,30,c,'left',600)
     label((budget?['Test view 01','K10 · S1','K25 · S1','K50 · S1','K10 · S2']:['Test view 01','K25','K25','K25 · S1','K10 · S2'])[i],x+w-16,153,22,'#53657a','right',500,true)
     if(j>=0){
       let im=frameImage(k,j)
@@ -442,7 +442,7 @@ function benchDraw(){
       }
     }
  })
- label('MG4D   /   RTX 4090',30,918,25,'#194884','left',600,true)
+ label('GradRelay   /   RTX 4090',30,918,25,'#194884','left',600,true)
  label('Recorded updates   ·   149 frames   ·   I/O, evaluation and display excluded',1888,916,25,'#485874','right')
  $('time').value=Math.floor(bt);$('count').textContent=race?(bt/1000).toFixed(2)+' s':n2(1+Math.floor(bt))+' / 149'
 }

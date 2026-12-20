@@ -20,7 +20,7 @@ function parse(text){
   const [ds,id,method,k,s,n,region,p,q,ss,lp,images,ms]=line.split(',')
   const key=keyFor(method,k,+s),isOurs=method==='MG4D'
   const name=method==='3DGS2TR'?'3DGS²-TR':method==='NTC'?'3DGStream-NTC†':method==='HiCoM'?'HiCoM†':method
-  const label=isOurs?'MG4D · '+(key==='fast'?'Fast':'K'+k):name+' · K'+k
+  const label=isOurs?'GradRelay · '+(key==='fast'?'Fast':'K'+k):name+' · K'+k
   const r={key,ds,id,method,k,label,ours:isOurs,ms:+ms,full:+p,dyn:+q,ssim:+ss,lpips:+lp}
   if(!names[id]||!datasets[ds]||!Number.isFinite(r.full+r.dyn+r.ssim+r.lpips+r.ms)||!+images||!+n)throw Error('Invalid measurement')
   return r
@@ -86,7 +86,7 @@ function update(reset=false){
  const roi=types.size>1&&types.has('panoptic')?'Region':types.has('panoptic')||suite?'Foreground':'Dynamic'
  el('roi').textContent=roi+' PSNR ↑'
  el('metric').children[1].textContent=roi
- el('note').textContent=(suite?'Nine motions · 640 × 640, held-out view. ':types.size===3?'N3DV, MeetRoom and CMU Panoptic · Equal weight per scene. ':datasets[[...types][0]]+' · '+(ids.length===1?names[ids[0]]:ids.length+' scenes')+'. ')+(metric==='lpips'?'LPIPS (AlexNet) measures perceptual error. Lower is better. ':metric==='dyn'&&roi==='Region'?'Region PSNR combines dynamic pixels on N3DV and MeetRoom with foreground on Panoptic. ':'')+(budget.value==='all'?'Dashed lines connect baseline budgets.'+(coverage.length?' K = 100 extends the baseline comparison for this selection.':''):cross?'MG4D at K = 25 vs. baselines at K = 100 with complete coverage.':'Shown methods use '+budget.value+' image draws per frame.')+' † Fixed-count adapters.'
+ el('note').textContent=(suite?'Nine motions · 640 × 640, held-out view. ':types.size===3?'N3DV, MeetRoom and CMU Panoptic · Equal weight per scene. ':datasets[[...types][0]]+' · '+(ids.length===1?names[ids[0]]:ids.length+' scenes')+'. ')+(metric==='lpips'?'LPIPS (AlexNet) measures perceptual error. Lower is better. ':metric==='dyn'&&roi==='Region'?'Region PSNR combines dynamic pixels on N3DV and MeetRoom with foreground on Panoptic. ':'')+(budget.value==='all'?'Dashed lines connect baseline budgets.'+(coverage.length?' K = 100 extends the baseline comparison for this selection.':''):cross?'GradRelay at K = 25 vs. baselines at K = 100 with complete coverage.':'Shown methods use '+budget.value+' image draws per frame.')+' † Fixed-count adapters.'
  const sign=metric==='lpips'?-1:1
  const all=budget.value==='all',k=all||cross?'25':budget.value
  const previous=rows.find(r=>r.key===base.value)
@@ -289,7 +289,7 @@ async function boot(){
    }
   }catch(e){console.warn('K100',e)}
   const complete100=aggregate(sceneIds(mainSets)).some(r=>!r.ours&&r.k==='100')
-  group(document.getElementById('budgets'),['K = 25','K = 10','K = 50','All MG4D',...(complete100?['Baselines · 100']:[])],i=>{tableBudget=i;table()})
+  group(document.getElementById('budgets'),['K = 25','K = 10','K = 50','All GradRelay',...(complete100?['Baselines · 100']:[])],i=>{tableBudget=i;table()})
   select(0);table()
   slider.disabled=el('play').disabled=false
  }catch(err){

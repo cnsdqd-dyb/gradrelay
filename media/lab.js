@@ -2,7 +2,7 @@
 'use strict';
 const path='media/lab/', q=s=>document.querySelector(s), qa=s=>Array.from(document.querySelectorAll(s)), clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const scenes={C:'Wave',G:'Salute',E:'Bow',A:'Turn',B:'Walk',D:'Cheer',F:'Fold arms',H:'Laugh',I:'Praise'};
-const methods={hi:'HiCoM',tr:'3DGS²-TR',l2s:'Learn2Splat',ntc:'NTC',adamR:'Adam',warm:'Warm Adam',lbfgs:'L-BFGS',mg:'MG4D'};
+const methods={hi:'HiCoM',tr:'3DGS²-TR',l2s:'Learn2Splat',ntc:'NTC',adamR:'Adam',warm:'Warm Adam',lbfgs:'L-BFGS',mg:'GradRelay'};
 const get=async (name,bin=false,low=false)=>{let r=await fetch(path+name,{priority:low?'low':'auto'});if(!r.ok)throw Error(name);return bin?r.arrayBuffer():r.json()};
 function tabs(elem,labels,cb){
  group(elem,labels,cb);
@@ -36,7 +36,7 @@ $('wallWide').onclick=()=>{$('wallWide').setAttribute('aria-pressed',$('lab').cl
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('lab').classList.remove('expanded');$('wallWide').setAttribute('aria-pressed','false')}});
 for(const [i,s] of ids.entries()){
  const el=document.createElement('figure');el.className='tile3';el.style.setProperty('--cut','50%');
- el.innerHTML='<canvas width="640" height="640" tabindex="0" aria-label="'+scenes[s]+' · Drag to orbit"></canvas><img alt="" loading="lazy" src="'+path+s+'/thumb.webp"><div class="side"><span></span><small></small></div><div class="side ours"><span>MG4D</span><small></small></div><div class="split"></div><div class="tip"></div>';
+ el.innerHTML='<canvas width="640" height="640" tabindex="0" aria-label="'+scenes[s]+' · Drag to orbit"></canvas><img alt="" loading="lazy" src="'+path+s+'/thumb.webp"><div class="side"><span></span><small></small></div><div class="side ours"><span>GradRelay</span><small></small></div><div class="split"></div><div class="tip"></div>';
  wall.appendChild(el);
  const c=el.querySelector('canvas'),ctx=c.getContext('2d',{alpha:false,willReadFrequently:true});
  const o={s,i,el,c,ctx,name:el.querySelector('.side span'),info:el.querySelectorAll('small'),tip:el.querySelector('.tip'),yaw:0,pitch:0,rotate:false,zoom:1,hover:null,cut:.5,down:null,cloud:{},wait:{},token:0};
@@ -362,7 +362,7 @@ function paint(o,j){
   o.el.style.setProperty('--cut',(100*o.cut).toFixed(2)+'%')
  }
 }
-// Hold MG4D in motion, compare both sides of one frozen frame, then resume.
+// Hold GradRelay in motion, compare both sides of one frozen frame, then resume.
 const holdMs=2000,wipeMs=1350,cycleMs=2*(holdMs+wipeMs);
 let review=0;
 function swipe(){

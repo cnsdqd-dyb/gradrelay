@@ -54,7 +54,7 @@ function showK(){
  $('picked').textContent=picked
  swap($('k'),method+'-'+picked)
 }
-group($('methods'),['Compare','MG4D','Adam','HiCoM','Spatial'],i=>{method=['Compare','MG4D','Adam','HiCoM','Spatial'][i];showK()})
+group($('methods'),['Compare','GradRelay','Adam','HiCoM','Spatial'],i=>{method=['Compare','MG4D','Adam','HiCoM','Spatial'][i];showK()})
 for(const b of $('gallery').children)b.onclick=()=>{
  for(let other of $('gallery').children)other.setAttribute('aria-pressed',other===b)
  picked=b.dataset.scene;showK()
@@ -62,7 +62,7 @@ for(const b of $('gallery').children)b.onclick=()=>{
 const scripts={}
 function load(name,low=false){
  return scripts[name]??=new Promise((yes,no)=>{
-    const s=document.createElement('script');if(low)s.fetchPriority='low';s.src='media/'+name+'.js'+(name==='viewer'?'?v=ahead1':name==='samples'?'?v=ds1216a':'');s.onload=yes;s.onerror=()=>{delete scripts[name];s.remove();no(Error(name))};document.head.appendChild(s)
+    const s=document.createElement('script');if(low)s.fetchPriority='low';s.src='media/'+name+'.js'+(name==='viewer'?'?v=gradrelay1':name==='samples'?'?v=gradrelay1':'');s.onload=yes;s.onerror=()=>{delete scripts[name];s.remove();no(Error(name))};document.head.appendChild(s)
  })
 }
 const sceneRequests=new Map()
@@ -180,10 +180,10 @@ function meetRoom(){
   seekTo=m?frame-1:Math.max(0,Math.floor((frame-5)/2))
   show(seekTo)
   $('mrBase').textContent=m?'C-AdamW':'Previous fit'
-  $('mrOurs').textContent=m?'MG4D':'MG4D prediction'
+  $('mrOurs').textContent=m?'GradRelay':'GradRelay prediction'
   $('mrNote').textContent=m?
     'Matched crops from a held-out camera. Both trackers use 25 training image draws per frame. These clips replay a separate run of the main experiment.':
-    'Only skipped frames are shown. The center holds the last fit. MG4D predicts one frame ahead using past fits alone, with 10 training image draws per fit.'
+    'Only skipped frames are shown. The center holds the last fit. GradRelay predicts one frame ahead using past fits alone, with 10 training image draws per fit.'
   video.setAttribute('aria-label',labels[s]+', reference, '+$('mrBase').textContent+', '+$('mrOurs').textContent)
   if(changed||video.hasAttribute('src'))loadClip()
  }
@@ -232,7 +232,7 @@ function demo(app,j){
  const figures=[0,1,2].map(i=>{
    let f=document.createElement('figure');q('.comparison').appendChild(f)
    f.innerHTML='<h4></h4><canvas width="596" height="591"></canvas><div class="metrics"></div>'
-   let cv=f.querySelector('canvas');cv.height=H+256;cv.setAttribute('aria-label',app.name+' '+['reference','baseline','with MG4D'][i])
+   let cv=f.querySelector('canvas');cv.height=H+256;cv.setAttribute('aria-label',app.name+' '+['reference','baseline','with GradRelay'][i])
    cv.onclick=e=>{
      let area=cv.getBoundingClientRect(),x=(e.clientX-area.left)/area.width,y=(e.clientY-area.top)*cv.height/area.height/H
      if(y>1)return
@@ -262,7 +262,7 @@ function demo(app,j){
     let ref
     for(let i=0;i<3;i++){
       const [head,ctx,info]=figures[i],[key,label]=cols[i],pic=arr[i],m=scene.metrics[key]
-      head.innerHTML=label+'<small>'+[scene.name,app.name,'+ MG4D'][i]+'</small>'
+      head.innerHTML=label+'<small>'+[scene.name,app.name,'+ GradRelay'][i]+'</small>'
       function draw(y,h,sx,sy,a,b){
          ctx.save();ctx.beginPath();ctx.roundRect(0,y,596,h,12);ctx.clip()
          ctx.drawImage(pic,sx*pic.width,sy*pic.height,a*pic.width,b*pic.height,0,y,596,h);ctx.restore()

@@ -3,26 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MG4D · Online 4D Gaussian Splatting</title>
-<meta name="description" content="MG4D shares motion cues across nearby Gaussians. One set of 3D anchors guides both keyframe fitting and motion prediction in online 4D Gaussian Splatting.">
+<title>GradRelay · Online 4D Gaussian Splatting</title>
+<meta name="description" content="GradRelay shares motion cues across nearby Gaussians. One set of 3D anchors guides both keyframe fitting and motion prediction in online 4D Gaussian Splatting.">
 <link rel="stylesheet" href="media/page.css?v=ds1216a">
 <link rel="icon" href="data:,">
-<script src="media/page.js?v=ds1216a" defer></script>
+<script src="media/page.js?v=gradrelay1" defer></script>
 <link rel="stylesheet" href="media/lab.css?v=full2">
-<script src="media/lab.js?v=fitHistory2" defer></script>
+<script src="media/lab.js?v=gradrelay1" defer></script>
 <link rel="stylesheet" href="media/pareto.css?v=compare3">
-<script defer src="media/pareto.js?v=compare100e"></script>
+<script defer src="media/pareto.js?v=gradrelay1"></script>
 <link rel="stylesheet" href="media/studio.css?v=external1">
-<script defer src="media/studio.js?v=external1"></script>
+<script defer src="media/studio.js?v=gradrelay1"></script>
 </head>
 <body>
 <main>
 <header>
-<h1><span class="logo">MG<span>4D</span></span><span class="title">Training-Free Spatiotemporal Multigrid Optimization<br> for Online 4D Gaussian Splatting</span></h1>
+<h1><span class="logo">Grad<span>Relay</span></span><span class="title">Whose Gradient Moves a Gaussian?<br> Few-Step Online Optimization for 4D Gaussian Splatting</span></h1>
 <figure class="hero"><video muted playsinline loop preload="auto" src="media/showcase.mp4" poster="media/showcase.jpg" aria-label="Estimated Gaussian motion in juggling, basketball and softball at K = 50"></video>
 <button id="motion" aria-label="Pause trajectories" title="Pause trajectories">Ⅱ</button></figure>
 <div id="heroSpace" hidden></div><div class="heroOptions"><button id="heroToggle">Explore in 3D ↗</button></div>
-<p class="intro"><b style="display:block;text-wrap:balance">Different 3D motions can produce nearly identical images.</b>Nearby points on the same surface tend to move together.<br> MG4D uses this geometric prior to guide both optimization and prediction.</p>
+<p class="intro"><b style="display:block;text-wrap:balance">Different 3D motions can produce nearly identical images.</b>Nearby points on the same surface tend to move together.<br> GradRelay uses this geometric prior to guide both optimization and prediction.</p>
 </header>
 <section id="lab">
 <h2>Motion in 3D</h2>
@@ -46,23 +46,23 @@
 <section id="shared-motion">
 <h2>Why share motion?</h2>
 <p>Watch the sleeve as the wearer adjusts the VR headset. The edge of the sleeve is easy to follow, yet a patch of fabric near its center can look almost unchanged as the arm moves. How should a Gaussian on that patch move?</p>
-<p><b>Motion can be simpler than appearance.</b> Thousands of Gaussians describe the fabric, but most follow the same arm. MG4D uses 3D anchors to share motion cues across the sleeve while letting individual Gaussians capture details such as a fold at the elbow.</p>
+<p><b>Motion can be simpler than appearance.</b> Thousands of Gaussians describe the fabric, but most follow the same arm. GradRelay uses 3D anchors to share motion cues across the sleeve while letting individual Gaussians capture details such as a fold at the elbow.</p>
 <div class="visual" data-studio="0" aria-label="Interactive Gaussian and anchor trajectories"></div>
 <figcaption>Both views orbit together every three seconds. Drag to take control. Hover over an anchor to see its neighborhood. Each Gaussian keeps the same four of 4,096 anchors throughout the sequence. VR headset shows 97 consecutive fits with the joint solver and calibrated MeetRoom cameras. The N3DV clips interpolate odd frames for playback. All use K = 25.</figcaption>
 </section>
 
 <section id="fit">
 <h2>Fitting a moving shape</h2>
-<p>All four methods start from the same shape. With one step per frame, MG4D uses past motion to predict where each point will move before fitting the next target. Color marks each point’s initial position in 3D.</p>
+<p>All four methods start from the same shape. With one step per frame, GradRelay uses past motion to predict where each point will move before fitting the next target. Color marks each point’s initial position in 3D.</p>
 <div class="toolbar"><div class="switch" id="fitCases" aria-label="Target shape"></div><div class="switch" id="fitBudget" aria-label="Steps per frame"></div></div>
-<div id="sculpt"><figure><h4>AdamW</h4><canvas width="640" height="640" tabindex="0" aria-label="Rotate AdamW fit in 3D"></canvas><output></output></figure><figure><h4>3DGS²-TR</h4><canvas width="640" height="640" tabindex="0" aria-label="Rotate 3DGS²-TR fit in 3D"></canvas><output></output></figure><figure><h4>L-BFGS</h4><canvas width="640" height="640" tabindex="0" aria-label="Rotate L-BFGS fit in 3D"></canvas><output></output></figure><figure><h4>MG4D · Ours</h4><canvas width="640" height="640" tabindex="0" aria-label="Rotate MG4D · Ours fit in 3D"></canvas><output></output></figure></div>
+<div id="sculpt"><figure><h4>AdamW</h4><canvas width="640" height="640" tabindex="0" aria-label="Rotate AdamW fit in 3D"></canvas><output></output></figure><figure><h4>3DGS²-TR</h4><canvas width="640" height="640" tabindex="0" aria-label="Rotate 3DGS²-TR fit in 3D"></canvas><output></output></figure><figure><h4>L-BFGS</h4><canvas width="640" height="640" tabindex="0" aria-label="Rotate L-BFGS fit in 3D"></canvas><output></output></figure><figure><h4>GradRelay · Ours</h4><canvas width="640" height="640" tabindex="0" aria-label="Rotate GradRelay · Ours fit in 3D"></canvas><output></output></figure></div>
 <div class="transport" id="fitTime"><button aria-label="Play or pause fitting">Ⅱ</button><input type="range" aria-label="Target frame" min="0" max="72" value="0"><output></output><button>Replay</button></div>
 <figcaption>All four views rotate together. Drag any shape to take control or double-click to reset. Pale dots show the target.</figcaption>
 <details><summary>How the fits are computed</summary><p>We minimize the integrated squared difference between two mixtures of fixed-width isotropic Gaussians. Only the centers move. The displayed error divides the squared difference by the target’s squared norm. These examples compare optimization steps on a synthetic 3D task.</p>
-<p>AdamW uses decoupled weight decay. The position-only adaptation of 3DGS²-TR uses the analytic Gauss–Newton diagonal and coordinate-wise Hellinger clipping. L-BFGS uses a fixed initial scale and no line search. MG4D solves for fine and coarse contributions with 40 anchors and four neighbors per point. The one-step MG4D run carries anchor gradients and positions across frames to estimate curvature. It starts each update with 80% of the previous displacement averaged over the anchor neighborhoods, when available. With four steps, MG4D estimates curvature within each frame. This run and the other three methods at both budgets start from the previous fit.</p></details></section>
+<p>AdamW uses decoupled weight decay. The position-only adaptation of 3DGS²-TR uses the analytic Gauss–Newton diagonal and coordinate-wise Hellinger clipping. L-BFGS uses a fixed initial scale and no line search. GradRelay solves for fine and coarse contributions with 40 anchors and four neighbors per point. The one-step GradRelay run carries anchor gradients and positions across frames to estimate curvature. It starts each update with 80% of the previous displacement averaged over the anchor neighborhoods, when available. With four steps, GradRelay estimates curvature within each frame. This run and the other three methods at both budgets start from the previous fit.</p></details></section>
 <section>
 <h2>How a local correction moves a group</h2>
-<p>On a keyframe, each anchor sums the weighted gradients of its neighbors. A strong signal at an edge can then move points deep inside the object. The arrows in Juggling show a <b class="cyan">shared correction</b> and an <b class="orange">individual adjustment</b>. What if both would move a point in the same direction? At each step, MG4D solves for their strengths together at each anchor.</p>
+<p>On a keyframe, each anchor sums the weighted gradients of its neighbors. A strong signal at an edge can then move points deep inside the object. The arrows in Juggling show a <b class="cyan">shared correction</b> and an <b class="orange">individual adjustment</b>. What if both would move a point in the same direction? At each step, GradRelay solves for their strengths together at each anchor.</p>
 <div class="visual" data-studio="1" aria-label="Interactive update field"></div>
 <figcaption>Click to compare the same neighborhood over 25 optimization steps. Both views use the same arrow scale.</figcaption>
 <details><summary>How the choice of coordinates shapes the fit</summary>
@@ -73,13 +73,13 @@
 
 <section id="meetroom">
 <h2>MeetRoom in motion</h2>
-<p>Watch how each tracker follows the hands, sleeves and leaves. Switch to <b>Skipped frames</b> to see how MG4D predicts motion. The same anchors that sum gradients during fitting now average velocities from past keyframes.</p>
+<p>Watch how each tracker follows the hands, sleeves and leaves. Switch to <b>Skipped frames</b> to see how GradRelay predicts motion. The same anchors that sum gradients during fitting now average velocities from past keyframes.</p>
 <div class="toolbar">
 <div class="switch" id="mrScenes" role="group" aria-label="MeetRoom scene"></div>
 <div class="switch" id="mrModes" role="group" aria-label="MeetRoom comparison"></div>
 </div>
 <figure id="mrDemo">
-<div class="mrLabels"><span>Reference</span><span id="mrBase">C-AdamW</span><b id="mrOurs">MG4D</b></div>
+<div class="mrLabels"><span>Reference</span><span id="mrBase">C-AdamW</span><b id="mrOurs">GradRelay</b></div>
 <div class="mrFilm"><video id="mrVideo" preload="none" muted loop playsinline aria-label="MeetRoom held-out camera comparison"></video><button type="button" id="mrRetry" hidden>Retry video</button></div>
 <div class="transport" id="mrBar">
 <button type="button" id="mrPlay" aria-label="Play MeetRoom">▶</button>
@@ -101,10 +101,10 @@
 
 <section id="pareto" aria-labelledby="pt-title">
 <h2 id="pt-title">The speed–quality frontier</h2>
-<p>How much detail can you recover in one frame? Drag the time limit to see which method gives the best quality. All trackers are compared at 10, 25 and 50 training image draws per frame. The dashed baseline curves extend to 100. Choose “MG4D 25 vs. 100” to compare MG4D at 25 draws with longer baseline fits.</p>
+<p>How much detail can you recover in one frame? Drag the time limit to see which method gives the best quality. All trackers are compared at 10, 25 and 50 training image draws per frame. The dashed baseline curves extend to 100. Choose “GradRelay 25 vs. 100” to compare GradRelay at 25 draws with longer baseline fits.</p>
 <div class="toolbar">
 <div class="switch" id="pt-set" role="group" aria-label="Benchmark"></div>
-<div class="pt-filters"><select id="pt-scene" aria-label="Scene"></select><select id="pt-k" aria-label="Training views per frame"><option value="all">All budgets</option><option value="10">K = 10</option><option value="25">K = 25</option><option value="50">K = 50</option><option value="100" hidden disabled>Baselines · 100</option><option value="long" disabled hidden>MG4D 25 vs. 100</option></select></div>
+<div class="pt-filters"><select id="pt-scene" aria-label="Scene"></select><select id="pt-k" aria-label="Training views per frame"><option value="all">All budgets</option><option value="10">K = 10</option><option value="25">K = 25</option><option value="50">K = 50</option><option value="100" hidden disabled>Baselines · 100</option><option value="long" disabled hidden>GradRelay 25 vs. 100</option></select></div>
 <div class="switch" id="pt-metric" role="group" aria-label="Quality metric"></div>
 </div>
 <div id="pt-body">
@@ -129,32 +129,32 @@
 <p>For the nine motions we evaluate the held-out view at 640 × 640. SSIM and LPIPS use every frame from the RGB PNGs before video encoding. PSNR comes from the original evaluation logs. Each of the nine comparison methods runs at all three budgets.</p>
 <p>These comparisons use streaming adaptations with the same frame-zero model for each scene. K counts training views, including repeated views. Learn2Splat starts from the previous frame and uses the joint checkpoint with up to four views per update. L-BFGS uses five. 3DGStream-NTC is a PyTorch adaptation of the transformation cache with identity warm-up and per-frame appearance updates. HiCoM uses its deformation module. Both keep the Gaussian count fixed. Times refer to these implementations. 3DGS²-TR starts from the previous frame and uses extra renders to estimate curvature. At K = 25 on MeetRoom, its 16 probe renders count toward time and reuse sampled images. Adam and C-AdamW use linear extrapolation on N3DV and MeetRoom and start from the previous frame on Panoptic and the nine motions. On Panoptic, scale and opacity stay fixed, and color is represented as RGB. C-AdamW uses zero weight decay. On the nine motions we also test C-Lion at one-third of the Adam learning rates.</p>
 <p>Time is the mean recorded update time on an RTX 4090, including the first update and excluding scene initialization, quality evaluation and playback. For MeetRoom runs affected by GPU sharing we keep the first quality scores and measure update times again on an idle GPU. Timings include any wait for training views during an update. The step curve shows the best measurement available at each time limit.</p>
-<div class="downloads"><a download href="media/mg4d-scenes.csv?v=cal5">All settings and scores by scene ↓</a></div>
+<div class="downloads"><a download="gradrelay-scenes.csv" href="media/mg4d-scenes.csv?v=cal5">All settings and scores by scene ↓</a></div>
 </details>
 </section>
 
 <section id="six">
 <h2>Six scenes at <i>K</i> = 50</h2>
-<p>From a basketball pass to a pair of hands lifting boxes, the scale of shared motion varies. Select a sequence to inspect its moving regions against the reference. At 50 steps per frame, MG4D achieves the highest foreground PSNR of the three methods in all six scenes.</p>
+<p>From a basketball pass to a pair of hands lifting boxes, the scale of shared motion varies. Select a sequence to inspect its moving regions against the reference. At 50 steps per frame, GradRelay achieves the highest foreground PSNR of the three methods in all six scenes.</p>
 <div id="gallery"><button type="button" data-scene="Basketball" aria-pressed="true"><video preload="none" muted playsinline loop poster="media/Basketball.jpg" data-url="media/Basketball.mp4"></video><strong>Basketball</strong><span>27.38 dB</span></button><button type="button" data-scene="Juggling" aria-pressed="false"><video preload="none" muted playsinline loop poster="media/Juggling.jpg" data-url="media/Juggling.mp4"></video><strong>Juggling</strong><span>28.42 dB</span></button><button type="button" data-scene="Football" aria-pressed="false"><video preload="none" muted playsinline loop poster="media/Football.jpg" data-url="media/Football.mp4"></video><strong>Football</strong><span>26.65 dB</span></button><button type="button" data-scene="Tennis" aria-pressed="false"><video preload="none" muted playsinline loop poster="media/Tennis.jpg" data-url="media/Tennis.mp4"></video><strong>Tennis</strong><span>23.83 dB</span></button><button type="button" data-scene="Boxes" aria-pressed="false"><video preload="none" muted playsinline loop poster="media/Boxes.jpg" data-url="media/Boxes.mp4"></video><strong>Boxes</strong><span>28.33 dB</span></button><button type="button" data-scene="Softball" aria-pressed="false"><video preload="none" muted playsinline loop poster="media/Softball.jpg" data-url="media/Softball.mp4"></video><strong>Softball</strong><span>27.67 dB</span></button></div>
-<figcaption>Mean foreground PSNR for MG4D on one held-out view per scene.</figcaption>
+<figcaption>Mean foreground PSNR for GradRelay on one held-out view per scene.</figcaption>
 <div class="toolbar"><strong id="picked">Basketball</strong><div class="switch" id="methods"></div></div>
 <video id="k" data-url="media/Compare-Basketball.mp4" controls playsinline muted loop preload="none" poster="media/Compare-Basketball.jpg" aria-label="K equals 50 comparison"></video>
-<details><summary>Six-scene averages</summary><div class="overflow"><table><thead><tr><th>Method</th><th>Full PSNR</th><th>FG PSNR</th><th>Update time</th></tr></thead><tbody><tr><td>Adam</td><td>25.57 dB</td><td>18.78 dB</td><td>400.9 ms</td></tr><tr><td>HiCoM</td><td>29.12 dB</td><td>24.26 dB</td><td>577.8 ms</td></tr><tr class="tint"><td>MG4D</td><td>29.93 dB</td><td>27.05 dB</td><td>471.0 ms</td></tr></tbody></table></div>
+<details><summary>Six-scene averages</summary><div class="overflow"><table><thead><tr><th>Method</th><th>Full PSNR</th><th>FG PSNR</th><th>Update time</th></tr></thead><tbody><tr><td>Adam</td><td>25.57 dB</td><td>18.78 dB</td><td>400.9 ms</td></tr><tr><td>HiCoM</td><td>29.12 dB</td><td>24.26 dB</td><td>577.8 ms</td></tr><tr class="tint"><td>GradRelay</td><td>29.93 dB</td><td>27.05 dB</td><td>471.0 ms</td></tr></tbody></table></div>
 <p>These K = 50 clips and timings use the original two-level update. Each method ran once per scene on separate RTX 4090 GPUs.</p></details>
 </section>
 <section id="results">
 <h2>Main results</h2>
-<p>We evaluate the two-level joint solver and six baselines on 15 scenes. Each method starts from the same reconstruction for a given scene. Switch between training budgets or compare all four MG4D settings.</p>
+<p>We evaluate the two-level joint solver and six baselines on 15 scenes. Each method starts from the same reconstruction for a given scene. Switch between training budgets or compare all four GradRelay settings.</p>
 <div class="toolbar"><div class="switch" id="pt-table" role="group" aria-label="Table metrics"></div><div class="switch" id="budgets" role="group" aria-label="Step count"></div></div>
 <div class="overflow"><table aria-label="Reconstruction quality by dataset">
 <thead><tr><th></th><th colspan="2">N3DV</th><th colspan="2">MeetRoom</th><th colspan="2">CMU Panoptic</th></tr><tr id="pt-cols"></tr></thead>
 <tbody id="numbers"></tbody></table></div>
 <figcaption>N3DV · 6 scenes &nbsp; / &nbsp; MeetRoom · 3 scenes &nbsp; / &nbsp; CMU Panoptic · 6 scenes, four held-out cameras. Bold marks the best value in each column. † We test the HiCoM deformation module and the 3DGStream transformation cache with a fixed Gaussian count.</figcaption>
-<div class="downloads"><a href="media/mg4d-scenes.csv?v=cal5" download>Joint solver and baselines · All scenes ↓</a></div>
+<div class="downloads"><a href="media/mg4d-scenes.csv?v=cal5" download="gradrelay-scenes.csv">Joint solver and baselines · All scenes ↓</a></div>
 <article id="spatial-ablation">
 <h3>Spatial ablation</h3>
-<p>What does the shared step contribute? With the individual step held at half its usual scale, enabling the shared step raised dynamic PSNR from <b>22.78 to 27.20 dB</b>. At its usual scale, the individual step with moment carryover reached 23.83 dB. MG4D balances both steps at each anchor and gives the best full-image PSNR and LPIPS.</p>
+<p>What does the shared step contribute? With the individual step held at half its usual scale, enabling the shared step raised dynamic PSNR from <b>22.78 to 27.20 dB</b>. At its usual scale, the individual step with moment carryover reached 23.83 dB. GradRelay balances both steps at each anchor and gives the best full-image PSNR and LPIPS.</p>
 <div class="overflow"><table aria-label="Spatial ablation"><thead><tr><th>Update rule</th><th>Full PSNR ↑</th><th>Dynamic PSNR ↑</th><th>LPIPS ↓</th></tr></thead><tbody>
 <tr><td>Adam</td><td>31.30</td><td>22.41</td><td>0.1092</td></tr>
 <tr><td>NAdam</td><td>31.48</td><td>22.79</td><td>0.1071</td></tr>
@@ -164,7 +164,7 @@
 <tr><td>Half-scale individual step</td><td>31.46</td><td>22.78</td><td>0.1124</td></tr>
 <tr><td>Same step + shared motion</td><td>32.88</td><td><strong>27.20</strong></td><td>0.0951</td></tr>
 </tbody><tbody>
-<tr class="tint"><td>MG4D · Joint translation solve</td><td><strong>32.92</strong></td><td>27.09</td><td><strong>0.0945</strong></td></tr>
+<tr class="tint"><td>GradRelay · Joint translation solve</td><td><strong>32.92</strong></td><td>27.09</td><td><strong>0.0945</strong></td></tr>
 </tbody></table></div>
 <figcaption>Flame Steak, Cut Roasted Beef and Cook Spinach · <i>K</i> = 10 · 299 frames per scene · PSNR in dB. The middle pair uses the same anchors, velocity initialization rule and camera order. The final row comes from the main benchmark.</figcaption>
 </article></section>
@@ -177,11 +177,11 @@
 <h2 id="studio-title">Beyond the benchmarks</h2>
 <p>Drag to change the camera, or pause and move around a single moment. Where available, <b>Held-out view</b> shows a camera excluded from the updates.</p>
 <div id="studio-grid"></div>
-<figcaption>Qualitative replays of MG4D at <i>K</i> = 50. Each camera shows the same reconstruction at the selected instant.</figcaption>
+<figcaption>Qualitative replays of GradRelay at <i>K</i> = 50. Each camera shows the same reconstruction at the selected instant.</figcaption>
 <details><summary>Capture setup and sources</summary>
-<p>For Fan dance and Gymnastics, MG4D uses 11 of 12 synchronized cameras to update the scene. First-frame depth initializes the foreground. An empty-stage image from each camera supplies the static background. The cameras cover a frontal arc.</p>
-<p>The VR sequence uses 15 virtual training views and one held-out view rendered from the VirtualLife dynamic point cloud. MG4D starts from the first point cloud and tracks the motion using rendered images.</p>
-<p>For FlowerDance, the silhouettes from 19 of 20 real cameras define a visual hull at the first frame. MG4D updates the scene from their RGB images. The replay shows 24 virtual views around the performer.</p>
+<p>For Fan dance and Gymnastics, GradRelay uses 11 of 12 synchronized cameras to update the scene. First-frame depth initializes the foreground. An empty-stage image from each camera supplies the static background. The cameras cover a frontal arc.</p>
+<p>The VR sequence uses 15 virtual training views and one held-out view rendered from the VirtualLife dynamic point cloud. GradRelay starts from the first point cloud and tracks the motion using rendered images.</p>
+<p>For FlowerDance, the silhouettes from 19 of 20 real cameras define a visual hull at the first frame. GradRelay updates the scene from their RGB images. The replay shows 24 virtual views around the performer.</p>
 <p><a href="https://medialab.sjtu.edu.cn/post/free-viewpoint-rgb-d-video-dataset/">SJTU Free Viewpoint RGB-D</a> · <a href="https://doi.org/10.1145/3524273.3532897">S. Guo et al., MMSys 2022</a><br><a href="https://ultravideo.fi/UVG-CWI-DQPC/index.html">UVG-CWI-DQPC, VirtualLife</a> · <a href="https://doi.org/10.1145/3746027.3758263">G. Gautier et al., ACM MM 2025</a><br><a href="https://ultravideo.fi/UVG-GS/index.html">UVG-GS, FlowerDance</a> · <a href="https://doi.org/10.1109/QoMEX69967.2026.11618359">U. Phan et al., QoMEX 2026</a></p>
 </details>
 </section>
@@ -189,7 +189,7 @@
 <details><summary>Experiment settings and data</summary>
 <p>Each timing refers to the stage shown. Playback is a replay of recorded results. Foreground PSNR uses the reference foreground mask. Dynamic PSNR uses the change in RGB from frame zero. Image crops affect the display only.</p>
 <p>Learn2Splat uses the frozen joint checkpoint in a streaming adapter. Timings include anchor setup, optimization and one render. StreamSplat uses a two-level image grid with a geometry learning rate of one quarter of the default. The opening film shows selected K = 50 trajectory segments from Juggling, Basketball and Softball in slow motion. The pass highlights fast-moving trajectories. The full sequences appear in the six-scene gallery.</p>
-<div class="downloads"><a download href="media/mg4d-scenes.csv?v=cal5">Original budgets ↓</a><a download href="media/budget100.csv?v=compare100e">Baselines at K = 100 ↓</a><a download href="media/updates.csv">Original replay ↓</a><a download href="media/tracking.csv">Original K = 50 ↓</a><a download href="media/transfer.csv">Learn2Splat ↓</a><a download href="media/applications.csv">StreamSplat ↓</a></div>
+<div class="downloads"><a download="gradrelay-scenes.csv" href="media/mg4d-scenes.csv?v=cal5">Original budgets ↓</a><a download href="media/budget100.csv?v=compare100e">Baselines at K = 100 ↓</a><a download href="media/updates.csv">Original replay ↓</a><a download href="media/tracking.csv">Original K = 50 ↓</a><a download href="media/transfer.csv">Learn2Splat ↓</a><a download href="media/applications.csv">StreamSplat ↓</a></div>
 </details>
 </footer>
 </main>
