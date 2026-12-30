@@ -16,16 +16,73 @@
 <script defer src="media/studio.js?v=gradrelay1"></script>
 <link rel="stylesheet" href="media/relay.css?v=gradrelay3">
 <script defer src="media/relay.js?v=gradrelay3"></script>
+<link rel="stylesheet" href="media/academic.css?v=1">
 </head>
 <body>
-<main>
+<nav class="site-nav" aria-label="Section navigation">
+  <div class="site-nav-inner">
+    <a href="#top" class="nav-brand">Grad<span>Relay</span></a>
+    <div class="nav-links">
+      <a href="#abstract">Abstract</a>
+      <a href="#lab">Motion 3D</a>
+      <a href="#shared-motion">Method</a>
+      <a href="#relay-lab">Empirical Lab</a>
+      <a href="#meetroom">MeetRoom</a>
+      <a href="#pareto">Frontier</a>
+      <a href="#results">Results</a>
+      <a href="#studio">Beyond</a>
+      <a href="#bibtex">BibTeX</a>
+    </div>
+  </div>
+</nav>
+<main id="top">
 <header>
+<div class="paper-badge"><span class="dot"></span>Anonymous Submission &middot; Online 4D Gaussian Splatting</div>
 <h1><span class="logo">Grad<span>Relay</span></span><span class="title">Whose Gradient Moves a Gaussian?<br> Few-Step Online Optimization for 4D Gaussian Splatting</span></h1>
+<p class="authors-line">Anonymous Authors <span>&middot; Code and full manuscript available upon release</span></p>
+<div class="link-pills" role="group" aria-label="Project links">
+  <span class="pill-btn muted" title="PDF will be linked after double-blind review">Paper (Under Review)</span>
+  <a class="pill-btn secondary" href="https://github.com/cnsdqd-dyb/gradrelay">GitHub Page</a>
+  <a class="pill-btn secondary" href="#results">Main Results</a>
+  <a class="pill-btn secondary" href="#relay-lab">Empirical Lab</a>
+  <a class="pill-btn secondary" href="media/mg4d-scenes.csv?v=cal5" download="gradrelay-scenes.csv">All Scores CSV ↓</a>
+  <a class="pill-btn secondary" href="#bibtex">BibTeX</a>
+</div>
 <figure class="hero"><video muted playsinline loop preload="auto" src="media/showcase.mp4" poster="media/showcase.jpg" aria-label="Estimated Gaussian motion in juggling, basketball and softball at K = 50"></video>
 <button id="motion" aria-label="Pause trajectories" title="Pause trajectories">Ⅱ</button></figure>
 <div id="heroSpace" hidden></div><div class="heroOptions"><button id="heroToggle">Explore in 3D ↗</button></div>
-<p class="intro"><b style="display:block;text-wrap:balance">Different 3D motions can produce nearly identical images.</b>Nearby points on the same surface tend to move together.<br> GradRelay uses this geometric prior to guide both optimization and prediction.</p>
+<p class="intro"><b style="display:block;text-wrap:balance">Many Gaussians describe a surface, yet only a few receive informative motion gradients.</b>GradRelay relays gradients through sparse anchors inside the optimizer, keeping standard 3DGS representations and renderers unchanged.</p>
+<div class="tldr-strip" aria-label="Headline benchmark results">
+  <div class="tldr-card"><strong class="accent">30.47 dB</strong><span>Mean full-image PSNR across 15 scenes (<i>K</i> = 25)</span></div>
+  <div class="tldr-card"><strong>15 / 15</strong><span>Scenes ranked #1 in PSNR, SSIM, and LPIPS</span></div>
+  <div class="tldr-card"><strong class="accent">75.1 ms</strong><span>Avg. per-frame update w/ prediction (369.7 ms dense)</span></div>
+  <div class="tldr-card"><strong>4.56&times;</strong><span>Faster than HiCoM at <i>K</i> = 100 (30.13 dB, 1,685 ms)</span></div>
+</div>
 </header>
+
+<section id="abstract">
+  <div class="abstract-box">
+    <h2>Abstract</h2>
+    <p>Online 4D Gaussian splatting must update dynamic scenes from multi-view streams within a few optimization steps per frame. Although a detailed surface often requires thousands of independently adjustable Gaussians, only a few receive informative gradients about its motion, causing standard pointwise updates to lag behind under tight budgets. We introduce <b>GradRelay</b>, a plug-and-play optimizer that couples nearby Gaussians through a shared sparse anchor graph inside the optimization loop, remaining directly compatible with standard 3DGS representations and differentiable renderers. First, GradRelay relays gradients through these anchors so that informative boundaries can guide textureless interiors in a single step while each Gaussian retains its own independent correction. Next, a lightweight local solver at each anchor balances individual and shared steps so updates neither move too far nor lose fine local details. Finally, to push reconstruction efficiency further, we reuse the same anchors to average past displacements, forecasting skipped frames and providing a stronger motion initialization for subsequent updates. Extensive experiments across three benchmarks demonstrate that GradRelay consistently outperforms state-of-the-art optimizers and online 4DGS trackers on every scene. Combined with temporal prediction, GradRelay reduces average per-frame update time to under 100 ms, substantially improving the efficiency of online 4DGS.</p>
+    <div class="method-pillars" aria-label="Three core components of GradRelay">
+      <div class="pillar">
+        <div class="pillar-idx">01 &middot; Space</div>
+        <h3>Spatial Gradient Relaying</h3>
+        <p>4,096 fixed sparse anchors aggregate gradients via <i>P</i><sup>T</sup><i>g</i> so strong boundary cues guide silent interiors in one step, while each Gaussian keeps its own coordinate.</p>
+      </div>
+      <div class="pillar p2">
+        <div class="pillar-idx">02 &middot; Balance</div>
+        <h3>Per-Anchor Step Solver</h3>
+        <p>A closed-form 2&times;2 quadratic program solves nonnegative scales (&alpha;, &beta;) at each anchor, preventing over-correction when proposals align and preserving local folds.</p>
+      </div>
+      <div class="pillar p3">
+        <div class="pillar-idx">03 &middot; Time</div>
+        <h3>Trajectory Forecasting</h3>
+        <p>Reusing the same graph via <i>R</i> = <i>D</i><sup>&minus;1</sup><i>P</i><sup>T</sup> averages past displacements to warm-start keyframes and forecast skipped frames under 100 ms.</p>
+      </div>
+    </div>
+  </div>
+</section>
 <section id="lab">
 <h2>Motion in 3D</h2>
 <p>Compare the same frame as the divider sweeps across each view and back. The camera alternates between a fixed view and an orbit every two loops. Hover to enlarge a view, then drag to orbit. Choose Motion to explore Gaussians and their anchors.</p>
@@ -192,6 +249,18 @@
 <p><a href="https://medialab.sjtu.edu.cn/post/free-viewpoint-rgb-d-video-dataset/">SJTU Free Viewpoint RGB-D</a> · <a href="https://doi.org/10.1145/3524273.3532897">S. Guo et al., MMSys 2022</a><br><a href="https://ultravideo.fi/UVG-CWI-DQPC/index.html">UVG-CWI-DQPC, VirtualLife</a> · <a href="https://doi.org/10.1145/3746027.3758263">G. Gautier et al., ACM MM 2025</a><br><a href="https://ultravideo.fi/UVG-GS/index.html">UVG-GS, FlowerDance</a> · <a href="https://doi.org/10.1109/QoMEX69967.2026.11618359">U. Phan et al., QoMEX 2026</a></p>
 </details>
 </section>
+<section id="bibtex" class="bibtex-section">
+  <div class="bibtex-head">
+    <h2>Citation</h2>
+    <button type="button" class="copy-bib-btn" id="copyBib">Copy BibTeX</button>
+  </div>
+  <pre class="bibtex-pre" id="bibBlock">@inproceedings{gradrelay2027,
+  title     = {Whose Gradient Moves a Gaussian? Few-Step Online Optimization for 4D Gaussian Splatting},
+  author    = {Anonymous Authors},
+  booktitle = {Under Review},
+  year      = {2027}
+}</pre>
+</section>
 <footer>
 <details><summary>Experiment settings and data</summary>
 <p>Each timing refers to the stage shown. Playback is a replay of recorded results. Foreground PSNR uses the reference foreground mask. Dynamic PSNR uses the change in RGB from frame zero. Image crops affect the display only.</p>
@@ -200,4 +269,14 @@
 </details>
 </footer>
 </main>
+<script>
+document.getElementById('copyBib')?.addEventListener('click', function () {
+  const txt = document.getElementById('bibBlock')?.textContent || '';
+  navigator.clipboard?.writeText(txt).then(() => {
+    const old = this.textContent;
+    this.textContent = 'Copied ✓';
+    setTimeout(() => { this.textContent = old; }, 1600);
+  });
+});
+</script>
 </body></html>
