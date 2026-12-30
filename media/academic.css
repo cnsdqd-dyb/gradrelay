@@ -484,6 +484,56 @@ header {
   background: #e2e8f0;
   color: #0f172a;
 }
+.todo-notes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hair);
+}
+.todo-note-card {
+  background: #ffffff;
+  border: 1px solid var(--hair);
+  border-top: 3px solid #0f766e;
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+.todo-note-card.limit {
+  border-top-color: #b45309;
+}
+.todo-note-tag {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+  color: #0f766e;
+  margin-bottom: 4px;
+}
+.todo-note-card.limit .todo-note-tag {
+  color: #b45309;
+}
+.todo-note-card h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 660;
+  letter-spacing: -0.02em;
+  color: #0f172a;
+}
+.todo-note-card ul {
+  margin: 0;
+  padding-left: 17px;
+  display: grid;
+  gap: 8px;
+}
+.todo-note-card li {
+  font-size: 13.8px;
+  line-height: 1.54;
+  color: #475569;
+}
+.todo-note-card li b {
+  color: #1e293b;
+}
 
 /* Citation / BibTeX Block */
 .bibtex-section {
@@ -534,6 +584,7 @@ header {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .deploy-grid-2,
+  .todo-notes-grid,
   .method-pillars {
     grid-template-columns: 1fr;
   }

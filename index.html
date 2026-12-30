@@ -16,7 +16,7 @@
 <script defer src="media/studio.js?v=gradrelay1"></script>
 <link rel="stylesheet" href="media/relay.css?v=gradrelay3">
 <script defer src="media/relay.js?v=gradrelay3"></script>
-<link rel="stylesheet" href="media/academic.css?v=3">
+<link rel="stylesheet" href="media/academic.css?v=4">
 </head>
 <body>
 <nav class="site-nav" aria-label="Section navigation">
@@ -360,8 +360,8 @@
 <section id="todo" class="todo-section" aria-labelledby="todo-title">
   <div class="todo-box">
     <div class="todo-head">
-      <h2>Open-Source Release Roadmap (TODO)</h2>
-      <span class="todo-badge">Upon Publication</span>
+      <h2 id="todo-title">Open-Source Roadmap, Empirical Lessons &amp; Open Limits (TODO)</h2>
+      <span class="todo-badge">Release &amp; Research Notes</span>
     </div>
     <ul class="todo-list">
       <li class="done"><span class="box">✓</span><div><b>Interactive project page &amp; full benchmark tables</b> — 15-scene speed–quality frontier, empirical gradient diagnostics, and strict 80 KB/frame streaming measurements.</div></li>
@@ -369,6 +369,26 @@
       <li><span class="box"></span><div><b><code>GradRelay-Grid</code> 2D image-pyramid module</b> — ready-to-use test-time refinement hook for pixel-aligned feed-forward 4D predictors (<code>StreamSplat</code>, <code>MoVieS</code>).</div></li>
       <li><span class="box"></span><div><b>80 KB/frame compact anchor-only streaming demo &amp; full reproduction suite</b> — strict FP16 anchor delta encoder/decoder (<i>z<sub>f</sub></i> = 0, zero per-frame index overhead) and all benchmark scripts.</div></li>
     </ul>
+
+    <div class="todo-notes-grid" aria-label="Empirical findings and open boundaries">
+      <div class="todo-note-card detour">
+        <div class="todo-note-tag">What We Tried With Limited Gains &middot; Avoid Detours</div>
+        <h3>Lessons for future optimizer design</h3>
+        <ul>
+          <li><b>Learned step / update-parameter models:</b> Training neural predictors to output step parameters or update proposals adds heavy per-step inference latency (e.g., ~997 ms/frame at <i>K</i> = 25 for learned update baselines) and is sensitive to scene scale and camera rig shifts. By contrast, our parameter-free closed-form 2&times;2 per-anchor quadratic solver costs &lt;1 ms, requires zero offline training, and delivers stronger few-step PSNR.</li>
+          <li><b>Deeper multi-level anchor pyramids:</b> Expanding from our clean two-level split (per-Gaussian + one 4,096-anchor layer) to a four-level spatial pyramid yielded no extra gain on N3DV (32.78 vs. 32.92 dB Full PSNR; 26.75 vs. 27.09&ndash;27.20 dB Dynamic PSNR at <i>K</i> = 10) while increasing graph projection overhead. One sparse anchor layer already captures most collective surface motion.</li>
+        </ul>
+      </div>
+
+      <div class="todo-note-card limit">
+        <div class="todo-note-tag">Where GradRelay Still Struggles &middot; Open Research TODO</div>
+        <h3>Known failure regimes under broken continuity</h3>
+        <ul>
+          <li><b>Ultra-fast motion &amp; broken inter-frame continuity:</b> When objects jump past their photometric overlap basin within a single frame interval (e.g., extreme velocity spikes, large frame drops, or abrupt cuts), linear anchor trajectory forecasting breaks down and rendering gradients lose directional signal, preventing few-step acceleration without external 2D correspondence or optical-flow priors.</li>
+          <li><b>Rapidly separating surfaces (topological tearing):</b> Because the sparse anchor graph <i>P</i> is fixed at <i>t</i> = 0, two surfaces initially in contact share anchors. When they separate rapidly, opposing motions pull against the same anchors (raising boundary bias &Vert;(<i>I &minus; M</i>)<i>v</i><sup>&starf;</sup>&Vert;<sup>2</sup>) and force slow pointwise residuals <i>z<sub>f</sub></i> to compensate—motivating lightweight motion-discontinuity edge pruning as a future extension.</li>
+        </ul>
+      </div>
+    </div>
   </div>
 </section>
 <section id="bibtex" class="bibtex-section">
