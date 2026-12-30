@@ -16,7 +16,7 @@
 <script defer src="media/studio.js?v=gradrelay1"></script>
 <link rel="stylesheet" href="media/relay.css?v=gradrelay3">
 <script defer src="media/relay.js?v=gradrelay3"></script>
-<link rel="stylesheet" href="media/academic.css?v=2">
+<link rel="stylesheet" href="media/academic.css?v=3">
 </head>
 <body>
 <nav class="site-nav" aria-label="Section navigation">
@@ -32,6 +32,7 @@
       <a href="#results">Results</a>
       <a href="#deployment">Streaming &amp; FPS</a>
       <a href="#studio">Beyond</a>
+      <a href="#todo">TODO</a>
       <a href="#bibtex">BibTeX</a>
     </div>
   </div>
@@ -355,6 +356,20 @@
 <p>For FlowerDance, the silhouettes from 19 of 20 real cameras define a visual hull at the first frame. GradRelay updates the scene from their RGB images. The replay shows 24 virtual views around the performer.</p>
 <p><a href="https://medialab.sjtu.edu.cn/post/free-viewpoint-rgb-d-video-dataset/">SJTU Free Viewpoint RGB-D</a> · <a href="https://doi.org/10.1145/3524273.3532897">S. Guo et al., MMSys 2022</a><br><a href="https://ultravideo.fi/UVG-CWI-DQPC/index.html">UVG-CWI-DQPC, VirtualLife</a> · <a href="https://doi.org/10.1145/3746027.3758263">G. Gautier et al., ACM MM 2025</a><br><a href="https://ultravideo.fi/UVG-GS/index.html">UVG-GS, FlowerDance</a> · <a href="https://doi.org/10.1109/QoMEX69967.2026.11618359">U. Phan et al., QoMEX 2026</a></p>
 </details>
+</section>
+<section id="todo" class="todo-section" aria-labelledby="todo-title">
+  <div class="todo-box">
+    <div class="todo-head">
+      <h2>Open-Source Release Roadmap (TODO)</h2>
+      <span class="todo-badge">Upon Publication</span>
+    </div>
+    <ul class="todo-list">
+      <li class="done"><span class="box">✓</span><div><b>Interactive project page &amp; full benchmark tables</b> — 15-scene speed–quality frontier, empirical gradient diagnostics, and strict 80 KB/frame streaming measurements.</div></li>
+      <li><span class="box"></span><div><b>Minimal plug-and-play PyTorch package (<code>from gradrelay import GradRelayOptimizer</code>)</b> — lightweight, zero-intrusion ~50-line drop-in optimizer wrapper: build the sparse anchor graph once from frame-0 <code>xyz</code>, then run standard <code>opt.step()</code> with unmodified <code>3DGS</code> or <code>gsplat</code> renderers in 5 minutes.</div></li>
+      <li><span class="box"></span><div><b><code>GradRelay-Grid</code> 2D image-pyramid module</b> — ready-to-use test-time refinement hook for pixel-aligned feed-forward 4D predictors (<code>StreamSplat</code>, <code>MoVieS</code>).</div></li>
+      <li><span class="box"></span><div><b>80 KB/frame compact anchor-only streaming demo &amp; full reproduction suite</b> — strict FP16 anchor delta encoder/decoder (<i>z<sub>f</sub></i> = 0, zero per-frame index overhead) and all benchmark scripts.</div></li>
+    </ul>
+  </div>
 </section>
 <section id="bibtex" class="bibtex-section">
   <div class="bibtex-head">

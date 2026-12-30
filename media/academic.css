@@ -410,6 +410,81 @@ header {
   margin-top: auto;
 }
 
+/* Release Roadmap / TODO Block */
+.todo-section {
+  margin-top: 36px;
+  padding-top: 28px;
+  border-top: 1px solid var(--hair);
+}
+.todo-box {
+  background: var(--surface);
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  padding: 20px 22px;
+}
+.todo-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.todo-head h2 {
+  font-size: 20px;
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+.todo-badge {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1e40af;
+  background: var(--blue-soft);
+  border: 1px solid var(--blue-border);
+  padding: 4px 11px;
+  border-radius: 99px;
+}
+.todo-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 11px;
+}
+.todo-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  font-size: 14.5px;
+  line-height: 1.56;
+  color: #334155;
+}
+.todo-list .box {
+  flex: 0 0 19px;
+  height: 19px;
+  margin-top: 2px;
+  border-radius: 5px;
+  border: 1.5px solid #94a3b8;
+  background: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+}
+.todo-list li.done .box {
+  background: var(--blue);
+  border-color: var(--blue);
+}
+.todo-list code {
+  font-size: 0.91em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
 /* Citation / BibTeX Block */
 .bibtex-section {
   margin-top: 32px;
