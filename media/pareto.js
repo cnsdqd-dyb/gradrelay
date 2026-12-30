@@ -2,7 +2,7 @@
 'use strict'
 const el=id=>document.getElementById('pt-'+id)
 const plot=el('plot'), svg=plot.querySelector('svg'), slider=el('limit'), scene=el('scene'), base=el('base')
-const blue='#1764dc', ink='#253348', grey='#64758b', amber='#b86021'
+const blue='#1764dc', ink='#253348', grey='#64758b', amber='#b86021', teal='#0f766e'
 const datasets={n3dv:'N3DV',meetroom:'MeetRoom',panoptic:'CMU Panoptic',motions:'Nine motions'}
 const names={flame_steak:'Flame steak',cut_roasted_beef:'Cut roasted beef',cook_spinach:'Cook spinach',sear_steak:'Sear steak',coffee_martini:'Coffee martini',flame_salmon_1:'Flame salmon',discussion:'Discussion',trimming:'Trimming',vrheadset:'VR headset',basketball:'Basketball',boxes:'Boxes',tennis:'Tennis',juggle:'Juggling',softball:'Softball',football:'Football',C:'Wave',G:'Salute',E:'Bow',A:'Turn',B:'Walk',D:'Cheer',F:'Fold arms',H:'Laugh',I:'Praise'}
 const budget=el('k')
@@ -19,7 +19,7 @@ function parse(text){
  return text.trim().split(/\r?\n/).slice(1).map(line=>{
   const [ds,id,method,k,s,n,region,p,q,ss,lp,images,ms]=line.split(',')
   const key=keyFor(method,k,+s),isOurs=method==='MG4D'
-  const name=method==='3DGS2TR'?'3DGS²-TR':method==='NTC'?'3DGStream-NTC†':method==='HiCoM'?'HiCoM†':method
+  const name=method==='3DGS2TR'?'3DGS²-TR':method==='NTC'?'3DGStream-NTC†':method==='HiCoM'?'HiCoM†':method==='ReConGS'?'ReCon-GS†':method
   const label=isOurs?'GradRelay · '+(key==='fast'?'Fast':'K'+k):name+' · K'+k
   const r={key,ds,id,method,k,label,ours:isOurs,ms:+ms,full:+p,dyn:+q,ssim:+ss,lpips:+lp}
   if(!names[id]||!datasets[ds]||!Number.isFinite(r.full+r.dyn+r.ssim+r.lpips+r.ms)||!+images||!+n)throw Error('Invalid measurement')
@@ -41,7 +41,7 @@ function aggregate(ids){
 function table(){
  const sets=mainSets.map(ds=>aggregate(sceneIds([ds])))
  const k=[25,10,50,0,100][tableBudget]
- const keys=tableBudget===3?ours:['Adam'+k,'HiCoM'+k,'3DGS2TR'+k,'Learn2Splat'+k,'C-AdamW'+k,'NTC'+k,'mg'+k].filter(key=>sets.every(rs=>rs.some(d=>d.key===key)))
+ const keys=tableBudget===3?ours:['Adam'+k,'C-AdamW'+k,'3DGS2TR'+k,'Learn2Splat'+k,'NTC'+k,'HiCoM'+k,'ReConGS'+k,'mg'+k].filter(key=>sets.every(rs=>rs.some(d=>d.key===key)))
  const cols=tableMode?['ssim','lpips']:['full','dyn']
  const header=tableMode?['SSIM ↑','LPIPS ↓']:['Full ↑','Dynamic ↑']
  el('cols').innerHTML='<th>Method</th>'+sets.map((_,i)=>header.map(x=>'<th>'+(i===2?x.replace('Dynamic','Foreground'):x)+'</th>').join('')).join('')
@@ -181,15 +181,15 @@ function render(){
  const occupied=rows.map(r=>[r.x-11,r.y-11,r.x+11,r.y+11])
  const overlaps=b=>occupied.some(a=>b[0]<a[2]&&b[2]>a[0]&&b[1]<a[3]&&b[3]>a[1])
  const labels=[],leaders=[]
- const priority=r=>r.ours?4:r.key===base.value?3:r.method===ref?2:front.includes(r)?1:0
+ const priority=r=>r.ours?4:r.method==='ReConGS'?3.2:r.key===base.value?3:r.method===ref?2:front.includes(r)?1:0
  for(const r of [...rows].sort((a,b)=>priority(b)-priority(a))){
   if(budget.value==='all'&&r.k!=='100'&&!priority(r)&&r.k!=='25')continue
   if(small&&rows.length>11&&!priority(r))continue
-  const c=r.ours?blue:r.method===ref?amber:ink
+  const c=r.ours?blue:r.method===ref?amber:r.method==='ReConGS'?teal:ink
   const caption=['all','long'].includes(budget.value)?r.label.replace(' · ',' '):r.label.split(' · ')[0]
   const w=caption.length*size*.56+4
-  for(const [dx,dy] of [[0,-23],[0,24],[1,-17],[-1,-17],[1,19],[-1,19],[1,0],[-1,0],[0,-40],[0,42],[1,38],[-1,38],[1,-40],[-1,-40],[0,59],[0,-59],[1,60],[-1,60]]){
-   const lx=Math.max(l,Math.min(right-w,r.x+(dx>0?13:dx<0?-13-w:-w/2)))
+  for(const [dx,dy] of [[0,-23],[0,24],[1,-17],[-1,-17],[1,19],[-1,19],[1,0],[-1,0],[1,29],[-1,29],[0,33],[0,-33],[0,-40],[0,42],[0,48],[1,38],[-1,38],[2,25],[-2,25],[1,-40],[-1,-40],[0,59],[0,-59],[0.5,62],[-0.5,62],[1,60],[-1,60],[0.6,-63],[0.6,67],[0,83]]){
+   const lx=Math.max(l,Math.min(right-w,r.x+(dx===0.6?52-w/2:dx===0.5?8:dx===-0.5?-8-w:dx>1?26:dx>0?13:dx<-1?-26-w:dx<0?-13-w:-w/2)))
    const ly=r.y+dy,box=[lx-3,ly-9,lx+w+3,ly+9]
    if(ly>bottom-8||ly<32||overlaps(box))continue
    occupied.push(box)
@@ -200,10 +200,10 @@ function render(){
  }
  s+=leaders.join('')+labels.join('')
  for(const r of [...rows].sort((a,b)=>priority(a)-priority(b))){
-  const c=r.ours?blue:r.method===ref?amber:grey
+  const c=r.ours?blue:r.method===ref?amber:r.method==='ReConGS'?teal:grey
   s+='<g data-id="'+r.key+'" transform="translate('+r.x+' '+r.y+')" tabindex="0" role="button" aria-label="'+r.label+', '+value(r.q)+', '+num(r.ms,1)+' ms. Set budget.">'+
    '<circle class="pt-ring" fill="'+c+'" r="13"/><circle r="11" fill="transparent"/>'+
-   (r.ours?'<circle r="7"':'<rect x="-6" y="-6" width="12" height="12" rx="3"')+' stroke="white" stroke-width="2" fill="'+c+'"/></g>'
+   (r.ours?'<circle r="7"':r.method==='ReConGS'?'<polygon points="0,-7.5 7,0 0,7.5 -7,0"':'<rect x="-6" y="-6" width="12" height="12" rx="3"')+' stroke="white" stroke-width="2" fill="'+c+'"/></g>'
  }
  svg.innerHTML=s
  for(const g of svg.querySelectorAll('[data-id]')){
@@ -266,15 +266,18 @@ const entrance=new IntersectionObserver(entries=>{
 entrance.observe(plot)
 async function boot(){
  try{
-  const response=await fetch('media/mg4d-scenes.csv?v=cal5')
+  const response=await fetch('media/mg4d-scenes.csv?v=cal6')
   if(!response.ok)throw Error(response.status)
   data=parse(await response.text())
   if(sceneIds(mainSets).length!==15||sceneIds(['motions']).length!==9)throw Error('Incomplete data')
   for(const id of Object.keys(names)){
-   const a=data.filter(r=>r.id===id)
+   const a=data.filter(r=>r.id===id),isMot=a[0]?.ds==='motions'
    const methods=new Set(a.map(r=>r.method))
-   if(methods.size!==(a[0].ds==='motions'?10:7)||a.length!==3*methods.size+1)throw Error('Missing method')
-   for(const method of methods)if(!['10','25','50'].every(k=>a.some(r=>r.method===method&&r.k===k&&r.key!=='fast')))throw Error('Unpaired results')
+   if(methods.size!==(isMot?10:8))throw Error('Missing method')
+   for(const method of methods){
+    const req=method==='ReConGS'?['25']:['10','25','50']
+    if(!req.every(k=>a.some(r=>r.method===method&&r.k===k&&r.key!=='fast')))throw Error('Unpaired results')
+   }
    if(new Set(a.map(r=>r.key)).size!==a.length||!ours.every(k=>a.some(r=>r.key===k)))throw Error('Incomplete budgets')
   }
   group(el('set'),['15 scenes','Nine motions'],select)

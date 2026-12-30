@@ -307,6 +307,109 @@ header {
   margin: 0;
 }
 
+/* Section 4.4 Deployment, Compact Streaming & Transfer */
+.deploy-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 22px 0 24px;
+}
+.deploy-kpi {
+  background: var(--surface);
+  border: 1px solid var(--hair);
+  border-radius: 11px;
+  padding: 13px 15px;
+}
+.deploy-kpi strong {
+  display: block;
+  font-size: clamp(20px, 1.85vw, 25px);
+  font-weight: 720;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+.deploy-kpi strong.accent {
+  color: var(--blue);
+}
+.deploy-kpi span {
+  display: block;
+  font-size: 12.6px;
+  line-height: 1.42;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.deploy-kpi code, .deploy-card code {
+  font-size: 0.92em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #f1f5f9;
+  color: #0f172a;
+}
+.deploy-card {
+  background: #ffffff;
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  padding: 20px 22px 18px;
+  margin-bottom: 16px;
+}
+.deploy-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 8px;
+}
+.deploy-tag {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+  color: var(--blue);
+  margin-bottom: 4px;
+}
+.deploy-tag.teal { color: #0f766e; }
+.deploy-tag.amber { color: #b45309; }
+.deploy-card h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 660;
+  letter-spacing: -0.02em;
+  color: #0f172a;
+}
+.deploy-meta {
+  font-size: 12.5px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.deploy-card > p {
+  font-size: 15px;
+  line-height: 1.62;
+  color: #334155;
+  margin: 8px 0 14px;
+}
+.deploy-card figcaption {
+  margin-top: 10px;
+}
+.deploy-details {
+  margin-top: 12px;
+}
+.deploy-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.deploy-grid-2 .deploy-card {
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+}
+.deploy-grid-2 .deploy-card .overflow {
+  margin-top: auto;
+}
+
 /* Citation / BibTeX Block */
 .bibtex-section {
   margin-top: 32px;
@@ -351,9 +454,11 @@ header {
 
 /* Responsive polish */
 @media (max-width: 820px) {
-  .tldr-strip {
+  .tldr-strip,
+  .deploy-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .deploy-grid-2,
   .method-pillars {
     grid-template-columns: 1fr;
   }

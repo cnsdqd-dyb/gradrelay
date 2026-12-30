@@ -11,12 +11,12 @@
 <link rel="stylesheet" href="media/lab.css?v=full2">
 <script src="media/lab.js?v=gradrelay1" defer></script>
 <link rel="stylesheet" href="media/pareto.css?v=compare3">
-<script defer src="media/pareto.js?v=gradrelay1"></script>
+<script defer src="media/pareto.js?v=gradrelay6"></script>
 <link rel="stylesheet" href="media/studio.css?v=external1">
 <script defer src="media/studio.js?v=gradrelay1"></script>
 <link rel="stylesheet" href="media/relay.css?v=gradrelay3">
 <script defer src="media/relay.js?v=gradrelay3"></script>
-<link rel="stylesheet" href="media/academic.css?v=1">
+<link rel="stylesheet" href="media/academic.css?v=2">
 </head>
 <body>
 <nav class="site-nav" aria-label="Section navigation">
@@ -30,6 +30,7 @@
       <a href="#meetroom">MeetRoom</a>
       <a href="#pareto">Frontier</a>
       <a href="#results">Results</a>
+      <a href="#deployment">Streaming &amp; FPS</a>
       <a href="#studio">Beyond</a>
       <a href="#bibtex">BibTeX</a>
     </div>
@@ -44,8 +45,9 @@
   <span class="pill-btn muted" title="PDF will be linked after double-blind review">Paper (Under Review)</span>
   <a class="pill-btn secondary" href="https://github.com/cnsdqd-dyb/gradrelay">GitHub Page</a>
   <a class="pill-btn secondary" href="#results">Main Results</a>
+  <a class="pill-btn secondary" href="#deployment">80 KB/f Streaming</a>
   <a class="pill-btn secondary" href="#relay-lab">Empirical Lab</a>
-  <a class="pill-btn secondary" href="media/mg4d-scenes.csv?v=cal5" download="gradrelay-scenes.csv">All Scores CSV ↓</a>
+  <a class="pill-btn secondary" href="media/mg4d-scenes.csv?v=cal6" download="gradrelay-scenes.csv">All Scores CSV ↓</a>
   <a class="pill-btn secondary" href="#bibtex">BibTeX</a>
 </div>
 <figure class="hero"><video muted playsinline loop preload="auto" src="media/showcase.mp4" poster="media/showcase.jpg" aria-label="Estimated Gaussian motion in juggling, basketball and softball at K = 50"></video>
@@ -54,7 +56,7 @@
 <p class="intro"><b style="display:block;text-wrap:balance">Many Gaussians describe a surface, yet only a few receive informative motion gradients.</b>GradRelay relays gradients through sparse anchors inside the optimizer, keeping standard 3DGS representations and renderers unchanged.</p>
 <div class="tldr-strip" aria-label="Headline benchmark results">
   <div class="tldr-card"><strong class="accent">30.47 dB</strong><span>Mean full-image PSNR across 15 scenes (<i>K</i> = 25)</span></div>
-  <div class="tldr-card"><strong>15 / 15</strong><span>Scenes ranked #1 in PSNR, SSIM, and LPIPS</span></div>
+  <div class="tldr-card"><strong>15 / 15</strong><span>Scenes ranked #1 in Full PSNR &amp; SSIM (8 trackers)</span></div>
   <div class="tldr-card"><strong class="accent">75.1 ms</strong><span>Avg. per-frame update w/ prediction (369.7 ms dense)</span></div>
   <div class="tldr-card"><strong>4.56&times;</strong><span>Faster than HiCoM at <i>K</i> = 100 (30.13 dB, 1,685 ms)</span></div>
 </div>
@@ -191,9 +193,9 @@
 <p>Fast uses 10 steps on frame 1 and each even frame, then predicts the intervening frames without looking ahead. K10, K25 and K50 fit every frame. Averages give equal weight to each scene and include predicted frames. Each plotted setting covers every selected scene.</p>
 <p>On N3DV and MeetRoom we evaluate 299 frames on one held-out view. For all three MeetRoom scenes we estimate lens distortion from the 12 training cameras at frame zero. Every tracker uses the same correction. We score the renderings on the original held-out images. On CMU Panoptic we evaluate 149 frames on four held-out views. Region PSNR uses dynamic pixels on the first two datasets and foreground on Panoptic. Full-image SSIM covers every frame. We compute full-image LPIPS with AlexNet every 15 frames and on the final frame.</p>
 <p>For the nine motions we evaluate the held-out view at 640 × 640. SSIM and LPIPS use every frame from the RGB PNGs before video encoding. PSNR comes from the original evaluation logs. Each of the nine comparison methods runs at all three budgets.</p>
-<p>These comparisons use streaming adaptations with the same frame-zero model for each scene. K counts training views, including repeated views. Learn2Splat starts from the previous frame and uses the joint checkpoint with up to four views per update. L-BFGS uses five. 3DGStream-NTC is a PyTorch adaptation of the transformation cache with identity warm-up and per-frame appearance updates. HiCoM uses its deformation module. Both keep the Gaussian count fixed. Times refer to these implementations. 3DGS²-TR starts from the previous frame and uses extra renders to estimate curvature. At K = 25 on MeetRoom, its 16 probe renders count toward time and reuse sampled images. Adam and C-AdamW use linear extrapolation on N3DV and MeetRoom and start from the previous frame on Panoptic and the nine motions. On Panoptic, scale and opacity stay fixed, and color is represented as RGB. C-AdamW uses zero weight decay. On the nine motions we also test C-Lion at one-third of the Adam learning rates.</p>
+<p>These comparisons use streaming adaptations with the same frame-zero model for each scene. K counts training views, including repeated views. Learn2Splat starts from the previous frame and uses the joint checkpoint with up to four views per update. L-BFGS uses five. 3DGStream-NTC is a PyTorch adaptation of the transformation cache with identity warm-up and per-frame appearance updates. HiCoM uses its deformation module. ReCon-GS (NeurIPS 2025) uses its three-level density-adaptive anchor deformation module with periodic re-hierarchization at K = 25. All three adapters keep the Gaussian count fixed. Times refer to these implementations. 3DGS²-TR starts from the previous frame and uses extra renders to estimate curvature. At K = 25 on MeetRoom, its 16 probe renders count toward time and reuse sampled images. Adam and C-AdamW use linear extrapolation on N3DV and MeetRoom and start from the previous frame on Panoptic and the nine motions. On Panoptic, scale and opacity stay fixed, and color is represented as RGB. C-AdamW uses zero weight decay. On the nine motions we also test C-Lion at one-third of the Adam learning rates.</p>
 <p>Time is the mean recorded update time on an RTX 4090, including the first update and excluding scene initialization, quality evaluation and playback. For MeetRoom runs affected by GPU sharing we keep the first quality scores and measure update times again on an idle GPU. Timings include any wait for training views during an update. The step curve shows the best measurement available at each time limit.</p>
-<div class="downloads"><a download="gradrelay-scenes.csv" href="media/mg4d-scenes.csv?v=cal5">All settings and scores by scene ↓</a></div>
+<div class="downloads"><a download="gradrelay-scenes.csv" href="media/mg4d-scenes.csv?v=cal6">All settings and scores by scene ↓</a></div>
 </details>
 </section>
 
@@ -209,13 +211,13 @@
 </section>
 <section id="results">
 <h2>Main results</h2>
-<p>We evaluate the two-level joint solver and six baselines on 15 scenes. Each method starts from the same reconstruction for a given scene. Switch between training budgets or compare all four GradRelay settings.</p>
+<p>We evaluate the two-level joint solver and seven baselines on 15 scenes. Each method starts from the same reconstruction for a given scene. Switch between training budgets or compare all four GradRelay settings.</p>
 <div class="toolbar"><div class="switch" id="pt-table" role="group" aria-label="Table metrics"></div><div class="switch" id="budgets" role="group" aria-label="Step count"></div></div>
 <div class="overflow"><table aria-label="Reconstruction quality by dataset">
 <thead><tr><th></th><th colspan="2">N3DV</th><th colspan="2">MeetRoom</th><th colspan="2">CMU Panoptic</th></tr><tr id="pt-cols"></tr></thead>
 <tbody id="numbers"></tbody></table></div>
-<figcaption>N3DV · 6 scenes &nbsp; / &nbsp; MeetRoom · 3 scenes &nbsp; / &nbsp; CMU Panoptic · 6 scenes, four held-out cameras. Bold marks the best value in each column. † We test the HiCoM deformation module and the 3DGStream transformation cache with a fixed Gaussian count.</figcaption>
-<div class="downloads"><a href="media/mg4d-scenes.csv?v=cal5" download="gradrelay-scenes.csv">Joint solver and baselines · All scenes ↓</a></div>
+<figcaption>N3DV · 6 scenes &nbsp; / &nbsp; MeetRoom · 3 scenes &nbsp; / &nbsp; CMU Panoptic · 6 scenes, four held-out cameras. Bold marks the best value in each column. † We test the HiCoM and ReCon-GS deformation modules and the 3DGStream transformation cache with a fixed Gaussian count.</figcaption>
+<div class="downloads"><a href="media/mg4d-scenes.csv?v=cal6" download="gradrelay-scenes.csv">Joint solver and baselines · All scenes ↓</a></div>
 <article id="spatial-ablation">
 <h3>Spatial ablation</h3>
 <p>What does the shared step contribute? With the individual step held at half its usual scale, enabling the shared step raised dynamic PSNR from <b>22.78 to 27.20 dB</b>. At its usual scale, the individual step with moment carryover reached 23.83 dB. GradRelay balances both steps at each anchor and gives the best full-image PSNR and LPIPS.</p>
@@ -232,6 +234,111 @@
 </tbody></table></div>
 <figcaption>Flame Steak, Cut Roasted Beef and Cook Spinach · <i>K</i> = 10 · 299 frames per scene · PSNR in dB. The middle pair uses the same anchors, velocity initialization rule and camera order. The final row comes from the main benchmark.</figcaption>
 </article></section>
+
+<section id="deployment" class="chapter" aria-labelledby="deploy-title">
+<h2 id="deploy-title">Deployment, compact 80 KB/frame streaming &amp; feed-forward transfer</h2>
+<p>Because GradRelay operates inside the optimization loop over a fixed sparse anchor graph (<i>A</i> = 4,096, built once at <i>t</i> = 0) and outputs ordinary 3D Gaussians, the same formulation transfers directly to low-bitrate anchor streaming, high-throughput CUDA rasterizers, and image-aligned feed-forward 4D predictors.</p>
+
+<div class="deploy-kpis" aria-label="Deployment highlights">
+  <div class="deploy-kpi"><strong class="accent">80.0 KB / f</strong><span>Strict FP16 anchor geometry + base RGB payload (2.34 MB/s @ 30 FPS)</span></div>
+  <div class="deploy-kpi"><strong>185&times; smaller</strong><span>32.06 dB mean N3DV PSNR &middot; 3&ndash;4&times; smaller than ReCon-GS raw anchor deltas</span></div>
+  <div class="deploy-kpi"><strong class="accent">39.4 FPS</strong><span>Mean N3DV update throughput w/ <code>gsplat</code> + fused SSIM (26.6 FPS at 30.58 dB)</span></div>
+  <div class="deploy-kpi"><strong>+1.89 dB</strong><span>Unseen-time PSNR gain on StreamSplat N3DV (vs. &minus;1.31 dB w/ pointwise Adam)</span></div>
+</div>
+
+<article class="deploy-card" aria-labelledby="stream-heading">
+  <div class="deploy-card-head">
+    <div>
+      <span class="deploy-tag">Zero Per-Frame Index Overhead &middot; <i>z<sub>f</sub></i> = 0</span>
+      <h3 id="stream-heading">Compact anchor-only streaming</h3>
+    </div>
+    <span class="deploy-meta"><i>K</i> = 25 &middot; <i>A</i> = 4,096 fixed anchors &middot; Strict FP16 payload decoding</span>
+  </div>
+  <p>Since the interpolation matrix <i>P</i> &isin; &Ropf;<sup><i>N</i>&times;4096</sup> is constructed once at frame zero and never re-indexed, disabling fine per-Gaussian residuals (<i>z<sub>f</sub></i> = 0) lets a remote receiver reconstruct every subsequent frame exclusively from the 4,096 anchor deltas with zero assignment tables or hidden per-point bytes. By contrast, storing raw FP16 7-DoF anchor deltas alone for ReCon-GS requires <b>231&ndash;380 KB/frame</b> (<i>A</i> &isin; [16,897, 27,755]) before periodic re-hierarchization indices.</p>
+  <div class="overflow">
+    <table aria-label="Strict zero-hidden-byte streaming evaluation at K = 25">
+      <thead>
+        <tr><th>Benchmark &amp; Streaming Mode</th><th>True FP16 Payload</th><th>Reduction</th><th>Full PSNR ↑</th><th>Region PSNR ↑</th><th>SSIM ↑</th><th>LPIPS ↓</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>N3DV (3 scenes) &middot; Pure-Geo (<i>z<sub>f</sub></i> = 0, appearance frozen)</td><td>56.0 KB/f</td><td>261&times;</td><td>31.65</td><td>23.79</td><td>0.9458</td><td>0.1033</td></tr>
+        <tr class="tint"><td>N3DV (3 scenes) &middot; <b>Anchor-Geo+RGB (strict stream)</b></td><td><b>80.0 KB/f</b></td><td><b>185&times;</b></td><td><b>32.06</b></td><td><b>24.68</b></td><td><b>0.9470</b></td><td><b>0.1023</b></td></tr>
+        <tr><td>N3DV (3 scenes) &middot; Anchor-Geo + Full Appearance (<i>z<sub>f</sub></i> = 0)</td><td>56.0 KB geo + app</td><td>—</td><td>33.11</td><td>27.81</td><td>0.9555</td><td>0.0935</td></tr>
+        <tr><td>N3DV (3 scenes) &middot; Full GradRelay (<i>z<sub>f</sub> + Pz<sub>c</sub></i> + app)</td><td>14,835.9 KB/f</td><td>1&times;</td><td><strong>33.36</strong></td><td><strong>28.70</strong></td><td><strong>0.9581</strong></td><td><strong>0.0881</strong></td></tr>
+      </tbody>
+      <tbody>
+        <tr><td>Panoptic <code>basketball</code> &middot; Pure-Geo (<i>z<sub>f</sub></i> = 0, appearance frozen)</td><td>56.0 KB/f</td><td>131&times;</td><td>26.16</td><td>20.04</td><td>0.8539</td><td>0.2628</td></tr>
+        <tr><td>Panoptic <code>basketball</code> &middot; Anchor-Geo+RGB (strict stream)</td><td>80.0 KB/f</td><td>92&times;</td><td>26.50</td><td>20.91</td><td>0.8571</td><td>0.2538</td></tr>
+        <tr><td>Panoptic <code>basketball</code> &middot; Full GradRelay (<i>z<sub>f</sub> + Pz<sub>c</sub></i> + app)</td><td>7,341.2 KB/f</td><td>1&times;</td><td><strong>28.11</strong></td><td><strong>24.71</strong></td><td><strong>0.8920</strong></td><td><strong>0.2053</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figcaption>Strict payload-matched decoding across 299 frames per N3DV scene (<i>N</i> &isin; [281k, 363k]) and 149 frames on Panoptic <code>basketball</code> (<i>N</i> = 375,875). On indoor scenes, 4,096 smooth anchors capture nearly all 3D geometry (33.11 vs. 33.36 dB when per-point specular/flame appearance is active), whereas on fast non-rigid sports local residuals <i>z<sub>f</sub></i> contribute +3.80 dB foreground PSNR.</figcaption>
+  <details class="deploy-details"><summary>Per-scene strict streaming breakdown (Flame Steak, Cut Roasted Beef, Cook Spinach, Basketball)</summary>
+    <div class="overflow">
+      <table>
+        <thead><tr><th>Scene (<i>N</i> Gaussians)</th><th>Mode</th><th>True FP16 Payload</th><th>Ratio</th><th>Full PSNR ↑</th><th>Region PSNR ↑</th><th>SSIM ↑</th><th>LPIPS ↓</th></tr></thead>
+        <tbody>
+          <tr><td>Flame steak (280,768)</td><td>Pure-Geo (<i>z<sub>f</sub></i> = 0, <i>&theta;</i> frozen)</td><td>56.0 KB/f</td><td>225&times;</td><td>32.11</td><td>22.22</td><td>0.9572</td><td>0.0842</td></tr>
+          <tr><td>Flame steak (280,768)</td><td>Anchor-Geo+RGB (strict stream)</td><td>80.0 KB/f</td><td>158&times;</td><td>32.84</td><td>23.64</td><td>0.9577</td><td>0.0840</td></tr>
+          <tr><td>Flame steak (280,768)</td><td>Anchor-Geo + Full App. (<i>z<sub>f</sub></i> = 0)</td><td>56.0 KB geo + app</td><td>—</td><td>34.21</td><td>27.63</td><td>0.9643</td><td>0.0743</td></tr>
+          <tr class="tint"><td>Flame steak (280,768)</td><td>Full GradRelay</td><td>12,612.6 KB/f</td><td>1&times;</td><td><strong>34.44</strong></td><td><strong>28.47</strong></td><td><strong>0.9660</strong></td><td><strong>0.0705</strong></td></tr>
+        </tbody>
+        <tbody>
+          <tr><td>Cut roasted beef (347,332)</td><td>Pure-Geo (<i>z<sub>f</sub></i> = 0, <i>&theta;</i> frozen)</td><td>56.0 KB/f</td><td>279&times;</td><td>31.54</td><td>25.62</td><td>0.9408</td><td>0.1115</td></tr>
+          <tr><td>Cut roasted beef (347,332)</td><td>Anchor-Geo+RGB (strict stream)</td><td>80.0 KB/f</td><td>195&times;</td><td>31.78</td><td>26.25</td><td>0.9423</td><td>0.1094</td></tr>
+          <tr><td>Cut roasted beef (347,332)</td><td>Anchor-Geo + Full App. (<i>z<sub>f</sub></i> = 0)</td><td>56.0 KB geo + app</td><td>—</td><td>32.74</td><td>29.67</td><td>0.9526</td><td>0.1018</td></tr>
+          <tr class="tint"><td>Cut roasted beef (347,332)</td><td>Full GradRelay</td><td>15,602.8 KB/f</td><td>1&times;</td><td><strong>33.00</strong></td><td><strong>30.70</strong></td><td><strong>0.9557</strong></td><td><strong>0.0954</strong></td></tr>
+        </tbody>
+        <tbody>
+          <tr><td>Cook spinach (362,682)</td><td>Pure-Geo (<i>z<sub>f</sub></i> = 0, <i>&theta;</i> frozen)</td><td>56.0 KB/f</td><td>291&times;</td><td>31.29</td><td>23.53</td><td>0.9394</td><td>0.1142</td></tr>
+          <tr><td>Cook spinach (362,682)</td><td>Anchor-Geo+RGB (strict stream)</td><td>80.0 KB/f</td><td>204&times;</td><td>31.57</td><td>24.14</td><td>0.9409</td><td>0.1134</td></tr>
+          <tr><td>Cook spinach (362,682)</td><td>Anchor-Geo + Full App. (<i>z<sub>f</sub></i> = 0)</td><td>56.0 KB geo + app</td><td>—</td><td>32.39</td><td>26.13</td><td>0.9496</td><td>0.1045</td></tr>
+          <tr class="tint"><td>Cook spinach (362,682)</td><td>Full GradRelay</td><td>16,292.4 KB/f</td><td>1&times;</td><td><strong>32.63</strong></td><td><strong>26.94</strong></td><td><strong>0.9525</strong></td><td><strong>0.0984</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+</article>
+
+<div class="deploy-grid-2">
+  <article class="deploy-card" aria-labelledby="gsplat-heading">
+    <span class="deploy-tag teal">Renderer-Agnostic &middot; RTX 4090</span>
+    <h3 id="gsplat-heading">High-throughput <code>gsplat</code> backend</h3>
+    <p>Pairing GradRelay with <code>gsplat</code> 1.4 and fused SSIM on all six N3DV scenes (<i>K</i> = 10) lifts average update throughput to <b>26.6 FPS</b> (stride 2) and <b>39.4 FPS</b> (stride 3), while outperforming HiCoM in both quality and latency at stride 1.</p>
+    <div class="overflow">
+      <table aria-label="High-throughput gsplat backend on N3DV">
+        <thead><tr><th>N3DV (<i>K</i> = 10)</th><th>Full ↑</th><th>Dyn. ↑</th><th>ms/f ↓</th><th>FPS ↑</th><th>Fit P95</th></tr></thead>
+        <tbody>
+          <tr><td>HiCoM, stride 1</td><td>30.64</td><td>25.37</td><td>101.1</td><td>9.9</td><td>142.2 ms</td></tr>
+          <tr class="tint"><td>GradRelay, stride 1</td><td><strong>31.18</strong></td><td><strong>26.88</strong></td><td>82.2</td><td>12.2</td><td>92.5 ms</td></tr>
+          <tr class="tint"><td>GradRelay, stride 2</td><td>30.58</td><td>25.29</td><td>37.6</td><td>26.6</td><td>78.3 ms</td></tr>
+          <tr class="tint"><td>GradRelay, stride 3</td><td>29.82</td><td>23.37</td><td><strong>25.4</strong></td><td><strong>39.4</strong></td><td><strong>77.9 ms</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figcaption>Total frames divided by GPU update time on an isolated RTX 4090. Fitted keyframes still govern peak tail latency under live frame arrivals.</figcaption>
+  </article>
+
+  <article class="deploy-card" aria-labelledby="grid-heading">
+    <span class="deploy-tag amber">2D Image Pyramid &middot; Unseen Timestamps</span>
+    <h3 id="grid-heading">Feed-forward Gaussian refinement</h3>
+    <p>For pixel-aligned predictors (StreamSplat, MoVieS), replacing the 3D anchor graph with a four-level 2D pooling pyramid (<b>GradRelay-Grid</b>) refines observed endpoints without overfitting away unseen intermediate frames.</p>
+    <div class="overflow">
+      <table aria-label="Unseen-timestamp PSNR on feed-forward models">
+        <thead><tr><th>Predictor &amp; Benchmark</th><th>Frozen</th><th>Adam</th><th>GradRelay-Grid</th></tr></thead>
+        <tbody>
+          <tr class="tint"><td>StreamSplat &middot; N3DV (2)</td><td>35.13</td><td>33.82</td><td><strong>37.02</strong></td></tr>
+          <tr class="tint"><td>StreamSplat &middot; Panoptic (2)</td><td>34.01</td><td>33.69</td><td><strong>34.55</strong></td></tr>
+          <tr class="tint"><td>StreamSplat &middot; DAVIS (6)</td><td>22.48</td><td>22.31</td><td><strong>22.56</strong></td></tr>
+          <tr class="tint"><td>MoVieS &middot; DAVIS (6)</td><td>22.06</td><td>22.52</td><td><strong>22.58</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figcaption>Unseen intermediate-timestamp PSNR (dB) after 10 steps on StreamSplat and 21 steps on MoVieS (LPIPS 0.1407 vs. 0.1475 for tuned Adam).</figcaption>
+  </article>
+</div>
+</section>
 <section class="chapter">
 <h2>Downstream applications</h2>
 <p>The principle extends to other reconstruction pipelines. In Learn2Splat, sharing updates lets us replace some expensive learned steps. In StreamSplat, a two-level image grid refines the model’s initial prediction. Click any full image to move all three crops together.</p>
@@ -265,7 +372,7 @@
 <details><summary>Experiment settings and data</summary>
 <p>Each timing refers to the stage shown. Playback is a replay of recorded results. Foreground PSNR uses the reference foreground mask. Dynamic PSNR uses the change in RGB from frame zero. Image crops affect the display only.</p>
 <p>Learn2Splat uses the frozen joint checkpoint in a streaming adapter. Timings include anchor setup, optimization and one render. StreamSplat uses a two-level image grid with a geometry learning rate of one quarter of the default. The opening film shows selected K = 50 trajectory segments from Juggling, Basketball and Softball in slow motion. The pass highlights fast-moving trajectories. The full sequences appear in the six-scene gallery.</p>
-<div class="downloads"><a download="gradrelay-scenes.csv" href="media/mg4d-scenes.csv?v=cal5">Original budgets ↓</a><a download href="media/budget100.csv?v=compare100e">Baselines at K = 100 ↓</a><a download href="media/updates.csv">Original replay ↓</a><a download href="media/tracking.csv">Original K = 50 ↓</a><a download href="media/transfer.csv">Learn2Splat ↓</a><a download href="media/applications.csv">StreamSplat ↓</a></div>
+<div class="downloads"><a download="gradrelay-scenes.csv" href="media/mg4d-scenes.csv?v=cal6">Original budgets ↓</a><a download href="media/budget100.csv?v=compare100e">Baselines at K = 100 ↓</a><a download href="media/updates.csv">Original replay ↓</a><a download href="media/tracking.csv">Original K = 50 ↓</a><a download href="media/transfer.csv">Learn2Splat ↓</a><a download href="media/applications.csv">StreamSplat ↓</a></div>
 </details>
 </footer>
 </main>
