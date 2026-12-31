@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="media/lab.css?v=full2">
 <script src="media/lab.js?v=gradrelay1" defer></script>
 <link rel="stylesheet" href="media/pareto.css?v=compare3">
-<script defer src="media/pareto.js?v=gradrelay6"></script>
+<script defer src="media/pareto.js?v=gradrelay7"></script>
 <link rel="stylesheet" href="media/studio.css?v=external1">
 <script defer src="media/studio.js?v=gradrelay1"></script>
 <link rel="stylesheet" href="media/relay.css?v=gradrelay3">
@@ -48,7 +48,7 @@
   <a class="pill-btn secondary" href="#results">Main Results</a>
   <a class="pill-btn secondary" href="#deployment">80 KB/f Streaming</a>
   <a class="pill-btn secondary" href="#relay-lab">Empirical Lab</a>
-  <a class="pill-btn secondary" href="media/mg4d-scenes.csv?v=cal6" download="gradrelay-scenes.csv">All Scores CSV ↓</a>
+  <a class="pill-btn secondary" href="media/mg4d-scenes.csv?v=cal7" download="gradrelay-scenes.csv">All Scores CSV ↓</a>
   <a class="pill-btn secondary" href="#bibtex">BibTeX</a>
 </div>
 <figure class="hero"><video muted playsinline loop preload="auto" src="media/showcase.mp4" poster="media/showcase.jpg" aria-label="Estimated Gaussian motion in juggling, basketball and softball at K = 50"></video>
@@ -57,7 +57,7 @@
 <p class="intro"><b style="display:block;text-wrap:balance">Many Gaussians describe a surface, yet only a few receive informative motion gradients.</b>GradRelay relays gradients through sparse anchors inside the optimizer, keeping standard 3DGS representations and renderers unchanged.</p>
 <div class="tldr-strip" aria-label="Headline benchmark results">
   <div class="tldr-card"><strong class="accent">30.47 dB</strong><span>Mean full-image PSNR across 15 scenes (<i>K</i> = 25)</span></div>
-  <div class="tldr-card"><strong>15 / 15</strong><span>Scenes ranked #1 in Full PSNR &amp; SSIM (8 trackers)</span></div>
+  <div class="tldr-card"><strong>15 / 15</strong><span>Scenes ranked #1 in PSNR, SSIM &amp; LPIPS (8 trackers)</span></div>
   <div class="tldr-card"><strong class="accent">75.1 ms</strong><span>Avg. per-frame update w/ prediction (369.7 ms dense)</span></div>
   <div class="tldr-card"><strong>4.56&times;</strong><span>Faster than HiCoM at <i>K</i> = 100 (30.13 dB, 1,685 ms)</span></div>
 </div>
@@ -196,7 +196,7 @@
 <p>For the nine motions we evaluate the held-out view at 640 × 640. SSIM and LPIPS use every frame from the RGB PNGs before video encoding. PSNR comes from the original evaluation logs. Each of the nine comparison methods runs at all three budgets.</p>
 <p>These comparisons use streaming adaptations with the same frame-zero model for each scene. K counts training views, including repeated views. Learn2Splat starts from the previous frame and uses the joint checkpoint with up to four views per update. L-BFGS uses five. 3DGStream-NTC is a PyTorch adaptation of the transformation cache with identity warm-up and per-frame appearance updates. HiCoM uses its deformation module. ReCon-GS (NeurIPS 2025) uses its three-level density-adaptive anchor deformation module with periodic re-hierarchization at K = 25. All three adapters keep the Gaussian count fixed. Times refer to these implementations. 3DGS²-TR starts from the previous frame and uses extra renders to estimate curvature. At K = 25 on MeetRoom, its 16 probe renders count toward time and reuse sampled images. Adam and C-AdamW use linear extrapolation on N3DV and MeetRoom and start from the previous frame on Panoptic and the nine motions. On Panoptic, scale and opacity stay fixed, and color is represented as RGB. C-AdamW uses zero weight decay. On the nine motions we also test C-Lion at one-third of the Adam learning rates.</p>
 <p>Time is the mean recorded update time on an RTX 4090, including the first update and excluding scene initialization, quality evaluation and playback. For MeetRoom runs affected by GPU sharing we keep the first quality scores and measure update times again on an idle GPU. Timings include any wait for training views during an update. The step curve shows the best measurement available at each time limit.</p>
-<div class="downloads"><a download="gradrelay-scenes.csv" href="media/mg4d-scenes.csv?v=cal6">All settings and scores by scene ↓</a></div>
+<div class="downloads"><a download="gradrelay-scenes.csv" href="media/mg4d-scenes.csv?v=cal7">All settings and scores by scene ↓</a></div>
 </details>
 </section>
 
@@ -218,7 +218,7 @@
 <thead><tr><th></th><th colspan="2">N3DV</th><th colspan="2">MeetRoom</th><th colspan="2">CMU Panoptic</th></tr><tr id="pt-cols"></tr></thead>
 <tbody id="numbers"></tbody></table></div>
 <figcaption>N3DV · 6 scenes &nbsp; / &nbsp; MeetRoom · 3 scenes &nbsp; / &nbsp; CMU Panoptic · 6 scenes, four held-out cameras. Bold marks the best value in each column. † We test the HiCoM and ReCon-GS deformation modules and the 3DGStream transformation cache with a fixed Gaussian count.</figcaption>
-<div class="downloads"><a href="media/mg4d-scenes.csv?v=cal6" download="gradrelay-scenes.csv">Joint solver and baselines · All scenes ↓</a></div>
+<div class="downloads"><a href="media/mg4d-scenes.csv?v=cal7" download="gradrelay-scenes.csv">Joint solver and baselines · All scenes ↓</a></div>
 <article id="spatial-ablation">
 <h3>Spatial ablation</h3>
 <p>What does the shared step contribute? With the individual step held at half its usual scale, enabling the shared step raised dynamic PSNR from <b>22.78 to 27.20 dB</b>. At its usual scale, the individual step with moment carryover reached 23.83 dB. GradRelay balances both steps at each anchor and gives the best full-image PSNR and LPIPS.</p>
@@ -407,7 +407,7 @@
 <details><summary>Experiment settings and data</summary>
 <p>Each timing refers to the stage shown. Playback is a replay of recorded results. Foreground PSNR uses the reference foreground mask. Dynamic PSNR uses the change in RGB from frame zero. Image crops affect the display only.</p>
 <p>Learn2Splat uses the frozen joint checkpoint in a streaming adapter. Timings include anchor setup, optimization and one render. StreamSplat uses a two-level image grid with a geometry learning rate of one quarter of the default. The opening film shows selected K = 50 trajectory segments from Juggling, Basketball and Softball in slow motion. The pass highlights fast-moving trajectories. The full sequences appear in the six-scene gallery.</p>
-<div class="downloads"><a download="gradrelay-scenes.csv" href="media/mg4d-scenes.csv?v=cal6">Original budgets ↓</a><a download href="media/budget100.csv?v=compare100e">Baselines at K = 100 ↓</a><a download href="media/updates.csv">Original replay ↓</a><a download href="media/tracking.csv">Original K = 50 ↓</a><a download href="media/transfer.csv">Learn2Splat ↓</a><a download href="media/applications.csv">StreamSplat ↓</a></div>
+<div class="downloads"><a download="gradrelay-scenes.csv" href="media/mg4d-scenes.csv?v=cal7">Original budgets ↓</a><a download href="media/budget100.csv?v=compare100e">Baselines at K = 100 ↓</a><a download href="media/updates.csv">Original replay ↓</a><a download href="media/tracking.csv">Original K = 50 ↓</a><a download href="media/transfer.csv">Learn2Splat ↓</a><a download href="media/applications.csv">StreamSplat ↓</a></div>
 </details>
 </footer>
 </main>

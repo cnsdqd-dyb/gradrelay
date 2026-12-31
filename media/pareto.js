@@ -266,7 +266,7 @@ const entrance=new IntersectionObserver(entries=>{
 entrance.observe(plot)
 async function boot(){
  try{
-  const response=await fetch('media/mg4d-scenes.csv?v=cal6')
+  const response=await fetch('media/mg4d-scenes.csv?v=cal7')
   if(!response.ok)throw Error(response.status)
   data=parse(await response.text())
   if(sceneIds(mainSets).length!==15||sceneIds(['motions']).length!==9)throw Error('Incomplete data')
