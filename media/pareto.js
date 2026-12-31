@@ -40,7 +40,7 @@ function aggregate(ids){
 }
 function table(){
  const sets=mainSets.map(ds=>aggregate(sceneIds([ds])))
- const k=[25,10,50,0,100][tableBudget]
+ const k=[25,10,50,0,100,200][tableBudget]
  const keys=tableBudget===3?ours:['Adam'+k,'C-AdamW'+k,'3DGS2TR'+k,'Learn2Splat'+k,'NTC'+k,'HiCoM'+k,'ReConGS'+k,'mg'+k].filter(key=>sets.every(rs=>rs.some(d=>d.key===key)))
  const cols=tableMode?['ssim','lpips']:['full','dyn']
  const header=tableMode?['SSIM ↑','LPIPS ↓']:['Full ↑','Dynamic ↑']
@@ -75,27 +75,38 @@ function update(reset=false){
  const sets=suite?['motions']:mainSets
  const ids=scene.value==='all'?sceneIds(sets):datasets[scene.value]?sceneIds([scene.value]):[scene.value]
  const coverage=aggregate(ids).filter(r=>r.k==='100'&&!r.ours)
+ const coverage200=aggregate(ids).filter(r=>r.k==='200'&&!r.ours)
  const highOption=budget.querySelector('[value="100"]')
  highOption.disabled=highOption.hidden=coverage.length<2
  if(highOption.disabled&&budget.value==='100')budget.value='all'
+ const high200Option=budget.querySelector('[value="200"]')
+ if(high200Option){
+  high200Option.disabled=high200Option.hidden=coverage200.length<2
+  if(high200Option.disabled&&budget.value==='200')budget.value='all'
+ }
  const extra=budget.querySelector('[value="long"]')
  extra.disabled=extra.hidden=!coverage.length
  if(!coverage.length&&budget.value==='long')budget.value='all'
- const cross=budget.value==='long'
+ const extra200=budget.querySelector('[value="long200"]')
+ if(extra200){
+  extra200.disabled=extra200.hidden=!coverage200.length
+  if(!coverage200.length&&budget.value==='long200')budget.value='all'
+ }
+ const cross100=budget.value==='long',cross200=budget.value==='long200',cross=cross100||cross200,crossK=cross200?'200':'100'
  const types=new Set(data.filter(r=>ids.includes(r.id)).map(r=>r.ds))
  const roi=types.size>1&&types.has('panoptic')?'Region':types.has('panoptic')||suite?'Foreground':'Dynamic'
  el('roi').textContent=roi+' PSNR ↑'
  el('metric').children[1].textContent=roi
- el('note').textContent=(suite?'Nine motions · 640 × 640, held-out view. ':types.size===3?'N3DV, MeetRoom and CMU Panoptic · Equal weight per scene. ':datasets[[...types][0]]+' · '+(ids.length===1?names[ids[0]]:ids.length+' scenes')+'. ')+(metric==='lpips'?'LPIPS (AlexNet) measures perceptual error. Lower is better. ':metric==='dyn'&&roi==='Region'?'Region PSNR combines dynamic pixels on N3DV and MeetRoom with foreground on Panoptic. ':'')+(budget.value==='all'?'Dashed lines connect baseline budgets.'+(coverage.length?' K = 100 extends the baseline comparison for this selection.':''):cross?'GradRelay at K = 25 vs. baselines at K = 100 with complete coverage.':'Shown methods use '+budget.value+' image draws per frame.')+' † Fixed-count adapters.'
+ el('note').textContent=(suite?'Nine motions · 640 × 640, held-out view. ':types.size===3?'N3DV, MeetRoom and CMU Panoptic · Equal weight per scene. ':datasets[[...types][0]]+' · '+(ids.length===1?names[ids[0]]:ids.length+' scenes')+'. ')+(metric==='lpips'?'LPIPS (AlexNet) measures perceptual error. Lower is better. ':metric==='dyn'&&roi==='Region'?'Region PSNR combines dynamic pixels on N3DV and MeetRoom with foreground on Panoptic. ':'')+(budget.value==='all'?'Dashed lines connect baseline budgets.'+(coverage200.length?' K = 100 and K = 200 extend the baseline comparison for this selection.':coverage.length?' K = 100 extends the baseline comparison for this selection.':''):cross?'GradRelay at K = 25 vs. baselines at K = '+crossK+' with complete coverage.':'Shown methods use '+budget.value+' image draws per frame.')+' † Fixed-count adapters.'
  const sign=metric==='lpips'?-1:1
  const all=budget.value==='all',k=all||cross?'25':budget.value
  const previous=rows.find(r=>r.key===base.value)
- rows=aggregate(ids).filter(r=>cross?r.key==='mg25'||(!r.ours&&r.k==='100'):all||(r.k===k&&r.key!=='fast')).map(r=>({...r,q:r[metric],score:sign*r[metric]})).sort((a,b)=>a.ms-b.ms||b.score-a.score)
+ rows=aggregate(ids).filter(r=>cross?r.key==='mg25'||(!r.ours&&r.k===crossK):all||(r.k===k&&r.key!=='fast')).map(r=>({...r,q:r[metric],score:sign*r[metric]})).sort((a,b)=>a.ms-b.ms||b.score-a.score)
  const chosen=base.value
  base.replaceChildren()
  for(const r of [...rows].sort((a,b)=>Number(b.ours)-Number(a.ours)||a.label.localeCompare(b.label,undefined,{numeric:true})))base.add(new Option(r.label,r.key))
- const ref=cross?'HiCoM100':'HiCoM'+k
- base.value=[cross&&!chosen.endsWith('100')?ref:chosen,previous?keyFor(previous.method,k,1):'',ref,'mg'+k].find(key=>rows.some(r=>r.key===key))||rows[0].key
+ const ref=cross?'HiCoM'+crossK:'HiCoM'+k
+ base.value=[cross&&!chosen.endsWith(crossK)?ref:chosen,previous?keyFor(previous.method,k,1):'',ref,'mg'+k].find(key=>rows.some(r=>r.key===key))||rows[0].key
  front=[]
  for(const r of rows)if(!front.length||r.score>front.at(-1).score)front.push(r)
  slider.min=Math.ceil(rows[0].ms)
@@ -168,11 +179,11 @@ function render(){
  if(budget.value==='all'){
   const methods=[...new Set(rows.filter(r=>!r.ours).map(r=>r.method))]
   for(const method of methods.sort((a,b)=>Number(a===ref)-Number(b===ref))){
-   const active=method===ref
+   const active=method===ref,isRC=method==='ReConGS'
    const series=rows.filter(r=>r.method===method).sort((a,b)=>+a.k-+b.k)
    if(series.length<3)continue
    const points=series.map(r=>r.x+','+r.y).join(' ')
-   s+='<polyline data-series="'+method+'" fill="none" pointer-events="none" stroke="'+(active?amber:grey)+'" opacity="'+(active?'.94':small?'.39':'.49')+'" stroke-width="'+(active?'2':'1.35')+'" stroke-dasharray="5 4" stroke-linejoin="round" points="'+points+'"/>'
+   s+='<polyline data-series="'+method+'" fill="none" pointer-events="none" stroke="'+(active?amber:isRC?teal:grey)+'" opacity="'+(active?'.94':isRC?'.84':small?'.39':'.49')+'" stroke-width="'+(active?'2':isRC?'1.65':'1.35')+'" stroke-dasharray="5 4" stroke-linejoin="round" points="'+points+'"/>'
   }
  }
  s+='<path class="pt-curve" fill="none" stroke="'+blue+'" stroke-width="2.6" stroke-linejoin="round" d="M'+front[0].x+' '+front[0].y+front.slice(1).map(r=>'H'+r.x+'V'+r.y).join('')+'H'+right+'"/>'
@@ -181,12 +192,18 @@ function render(){
  const occupied=rows.map(r=>[r.x-11,r.y-11,r.x+11,r.y+11])
  const overlaps=b=>occupied.some(a=>b[0]<a[2]&&b[2]>a[0]&&b[1]<a[3]&&b[3]>a[1])
  const labels=[],leaders=[]
- const priority=r=>r.ours?4:r.method==='ReConGS'?3.2:r.key===base.value?3:r.method===ref?2:front.includes(r)?1:0
+ const maxKByMethod={}
+ for(const r of rows)if(!r.ours)maxKByMethod[r.method]=String(Math.max(+r.k,+(maxKByMethod[r.method]||0)))
+ const priority=r=>r.ours?4:r.method==='ReConGS'&&(r.k==='25'||r.k===maxKByMethod[r.method])?3.2:r.key===base.value?3:r.method===ref?2:front.includes(r)?1:0
  for(const r of [...rows].sort((a,b)=>priority(b)-priority(a))){
-  if(budget.value==='all'&&r.k!=='100'&&!priority(r)&&r.k!=='25')continue
+  if(budget.value==='all'&&!r.ours){
+   const topK=maxKByMethod[r.method]
+   const keep=r.key===base.value||r.k==='25'||r.k===topK||(r.method===ref&&r.k==='10')
+   if(!keep)continue
+  }
   if(small&&rows.length>11&&!priority(r))continue
   const c=r.ours?blue:r.method===ref?amber:r.method==='ReConGS'?teal:ink
-  const caption=['all','long'].includes(budget.value)?r.label.replace(' · ',' '):r.label.split(' · ')[0]
+  const caption=['all','long','long200'].includes(budget.value)?r.label.replace(' · ',' '):r.label.split(' · ')[0]
   const w=caption.length*size*.56+4
   for(const [dx,dy] of [[0,-23],[0,24],[1,-17],[-1,-17],[1,19],[-1,19],[1,0],[-1,0],[1,29],[-1,29],[0,33],[0,-33],[0,-40],[0,42],[0,48],[1,38],[-1,38],[2,25],[-2,25],[1,-40],[-1,-40],[0,59],[0,-59],[0.5,62],[-0.5,62],[1,60],[-1,60],[0.6,-63],[0.6,67],[0,83]]){
    const lx=Math.max(l,Math.min(right-w,r.x+(dx===0.6?52-w/2:dx===0.5?8:dx===-0.5?-8-w:dx>1?26:dx>0?13:dx<-1?-26-w:dx<0?-13-w:-w/2)))
@@ -284,15 +301,24 @@ async function boot(){
   group(el('metric'),['Full PSNR','Region','SSIM','LPIPS'],i=>{metric=['full','dyn','ssim','lpips'][i];update()})
   group(el('table'),['PSNR (dB) ↑','SSIM & LPIPS'],i=>{tableMode=i;table()})
   try{
-   const extension=await fetch('media/budget100.csv?v=compare100e')
+   const extension=await fetch('media/budget100.csv?v=cal7')
    if(extension.ok){
     const high=parse(await extension.text()).filter(r=>!r.ours)
     if(new Set(high.map(r=>r.id+'|'+r.key)).size!==high.length||high.some(r=>r.k!=='100'||!mainSets.includes(r.ds)||!data.some(d=>d.id===r.id&&d.method===r.method&&d.ds===r.ds)))throw Error('Invalid K100 extension')
     data.push(...high)
    }
   }catch(e){console.warn('K100',e)}
+  try{
+   const ext200=await fetch('media/budget200.csv?v=cal7')
+   if(ext200.ok){
+    const high200=parse(await ext200.text()).filter(r=>!r.ours)
+    if(new Set(high200.map(r=>r.id+'|'+r.key)).size!==high200.length||high200.some(r=>r.k!=='200'||!mainSets.includes(r.ds)||!data.some(d=>d.id===r.id&&d.method===r.method&&d.ds===r.ds)))throw Error('Invalid K200 extension')
+    data.push(...high200)
+   }
+  }catch(e){console.warn('K200',e)}
   const complete100=aggregate(sceneIds(mainSets)).some(r=>!r.ours&&r.k==='100')
-  group(document.getElementById('budgets'),['K = 25','K = 10','K = 50','All GradRelay',...(complete100?['Baselines · 100']:[])],i=>{tableBudget=i;table()})
+  const complete200=aggregate(sceneIds(mainSets)).some(r=>!r.ours&&r.k==='200')
+  group(document.getElementById('budgets'),['K = 25','K = 10','K = 50','All GradRelay',...(complete100?['Baselines · 100']:[]),...(complete200?['Baselines · 200']:[])],i=>{tableBudget=i;table()})
   select(0);table()
   slider.disabled=el('play').disabled=false
  }catch(err){

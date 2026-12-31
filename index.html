@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="media/lab.css?v=full2">
 <script src="media/lab.js?v=gradrelay1" defer></script>
 <link rel="stylesheet" href="media/pareto.css?v=compare3">
-<script defer src="media/pareto.js?v=gradrelay7"></script>
+<script defer src="media/pareto.js?v=gradrelay8"></script>
 <link rel="stylesheet" href="media/studio.css?v=external1">
 <script defer src="media/studio.js?v=gradrelay1"></script>
 <link rel="stylesheet" href="media/relay.css?v=gradrelay3">
@@ -168,10 +168,10 @@
 
 <section id="pareto" aria-labelledby="pt-title">
 <h2 id="pt-title">The speed–quality frontier</h2>
-<p>How much detail can you recover in one frame? Drag the time limit to see which method gives the best quality. All trackers are compared at 10, 25 and 50 training image draws per frame. The dashed baseline curves extend to 100. Choose “GradRelay 25 vs. 100” to compare GradRelay at 25 draws with longer baseline fits.</p>
+<p>How much detail can you recover in one frame? Drag the time limit to see which method gives the best quality. All trackers are compared at 10, 25 and 50 training image draws per frame. The dashed baseline curves extend to 100 (and 200 for the four strongest baselines). Choose “GradRelay 25 vs. 100” or “GradRelay 25 vs. 200” to compare GradRelay at 25 draws with longer baseline fits.</p>
 <div class="toolbar">
 <div class="switch" id="pt-set" role="group" aria-label="Benchmark"></div>
-<div class="pt-filters"><select id="pt-scene" aria-label="Scene"></select><select id="pt-k" aria-label="Training views per frame"><option value="all">All budgets</option><option value="10">K = 10</option><option value="25">K = 25</option><option value="50">K = 50</option><option value="100" hidden disabled>Baselines · 100</option><option value="long" disabled hidden>GradRelay 25 vs. 100</option></select></div>
+<div class="pt-filters"><select id="pt-scene" aria-label="Scene"></select><select id="pt-k" aria-label="Training views per frame"><option value="all">All budgets</option><option value="10">K = 10</option><option value="25">K = 25</option><option value="50">K = 50</option><option value="100" hidden disabled>Baselines · 100</option><option value="200" hidden disabled>Baselines · 200</option><option value="long" disabled hidden>GradRelay 25 vs. 100</option><option value="long200" disabled hidden>GradRelay 25 vs. 200</option></select></div>
 <div class="switch" id="pt-metric" role="group" aria-label="Quality metric"></div>
 </div>
 <div id="pt-body">
@@ -407,7 +407,7 @@
 <details><summary>Experiment settings and data</summary>
 <p>Each timing refers to the stage shown. Playback is a replay of recorded results. Foreground PSNR uses the reference foreground mask. Dynamic PSNR uses the change in RGB from frame zero. Image crops affect the display only.</p>
 <p>Learn2Splat uses the frozen joint checkpoint in a streaming adapter. Timings include anchor setup, optimization and one render. StreamSplat uses a two-level image grid with a geometry learning rate of one quarter of the default. The opening film shows selected K = 50 trajectory segments from Juggling, Basketball and Softball in slow motion. The pass highlights fast-moving trajectories. The full sequences appear in the six-scene gallery.</p>
-<div class="downloads"><a download="gradrelay-scenes.csv" href="media/mg4d-scenes.csv?v=cal7">Original budgets ↓</a><a download href="media/budget100.csv?v=compare100e">Baselines at K = 100 ↓</a><a download href="media/updates.csv">Original replay ↓</a><a download href="media/tracking.csv">Original K = 50 ↓</a><a download href="media/transfer.csv">Learn2Splat ↓</a><a download href="media/applications.csv">StreamSplat ↓</a></div>
+<div class="downloads"><a download="gradrelay-scenes.csv" href="media/mg4d-scenes.csv?v=cal7">Original budgets ↓</a><a download href="media/budget100.csv?v=cal7">Baselines at K = 100 ↓</a><a download href="media/budget200.csv?v=cal7">Baselines at K = 200 ↓</a><a download href="media/updates.csv">Original replay ↓</a><a download href="media/tracking.csv">Original K = 50 ↓</a><a download href="media/transfer.csv">Learn2Splat ↓</a><a download href="media/applications.csv">StreamSplat ↓</a></div>
 </details>
 </footer>
 </main>
